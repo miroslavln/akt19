@@ -295,6 +295,23 @@ ${qs}
                   <Fact label={bg ? "Публикувано" : "Published"}>
                     <span className="tnum">{project.publication_date || "—"}</span>
                   </Fact>
+                  <Fact label={project.official?.role === "pm" ? (bg ? "Премиер на поста" : "Prime Minister in office") : (bg ? "Кмет на поста" : "Mayor in office")}>
+                    {project.official ? (
+                      <>
+                        <span className="font-medium">{bg ? project.official.name_bg : project.official.name_en}</span>
+                        <div className="text-muted text-[12px] mt-0.5 tnum">
+                          {bg ? project.official.party_bg : project.official.party_en}
+                          {project.official.role === "mayor" && (
+                            <> · {bg ? project.official.city_bg : project.official.city_en}</>
+                          )}
+                          {" · "}
+                          {project.official.start.slice(0, 7)} – {project.official.end ? project.official.end.slice(0, 7) : bg ? "днес" : "present"}
+                        </div>
+                      </>
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </Fact>
                   <Fact label={bg ? "Местоположение (приблизително)" : "Location (approximate)"}>
                     <span className="font-mono text-[12px]">
                       {lat.toFixed(4)}, {lon.toFixed(4)}

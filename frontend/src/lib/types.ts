@@ -64,6 +64,19 @@ export interface KssCatalogEntry {
   label_en: string;
 }
 
+export interface Official {
+  id: string;
+  name_bg: string;
+  name_en: string;
+  role: "pm" | "mayor";
+  party_bg: string;
+  party_en: string;
+  city_bg: string;
+  city_en: string;
+  start: string;
+  end: string | null;
+}
+
 /** Compact per-contract row shipped in index.json (map, KPIs, register). */
 export interface ProjectRow {
   external_id: string;
@@ -93,6 +106,7 @@ export interface ProjectRow {
   kss_items_count: number;
   kss_flagged_items_count: number;
   kss_overcharge_eur: number;
+  official_id?: string | null;
   q: string;
 }
 
@@ -136,6 +150,7 @@ export interface Project {
   ai_provider: string;
   kss_items_count: number;
   kss_overcharge_eur: number;
+  official?: Official | null;
 }
 
 export interface ProjectDetail {
@@ -148,6 +163,7 @@ export interface DataIndex {
   demo: boolean;
   window: { since: string; ted_notices: number };
   oblasts: { code: string; bg: string; en: string }[];
+  officials: Record<string, Official>;
   projects: ProjectRow[];
 }
 

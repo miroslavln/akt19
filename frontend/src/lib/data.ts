@@ -3,6 +3,7 @@ import {
   GovernanceBreakdown,
   KssCatalogEntry,
   OblastStat,
+  Official,
   OverviewData,
   ProjectDetail,
   ProjectRow,
@@ -27,6 +28,7 @@ export interface RawIndex {
   window: DataIndex["window"];
   oblasts: DataIndex["oblasts"];
   flag_titles: Record<string, { bg: string; en: string }>;
+  officials?: Record<string, Official>;
   columns: string[];
   rows: unknown[][];
 }
@@ -53,6 +55,8 @@ export function hydrateIndex(raw: RawIndex): DataIndex {
     const buyer = get<string>("buyer_name");
     const winner = get<string | null>("winner_name");
     const muni = get<string | null>("municipality");
+    const officialId = col.official_id != null ? get<string | null>("official_id") : null;
+    const officialName = officialId && raw.officials?.[officialId] ? `${raw.officials[officialId].name_bg} ${raw.officials[officialId].name_en}` : "";
     return {
       external_id: externalId,
       file: safeId(externalId),
@@ -80,10 +84,18 @@ export function hydrateIndex(raw: RawIndex): DataIndex {
       kss_items_count: get<number>("kss_items_count") || 0,
       kss_flagged_items_count: get<number>("kss_flagged_items_count") || 0,
       kss_overcharge_eur: get<number>("kss_overcharge_eur") || 0,
-      q: [titleBg, titleEn !== titleBg ? titleEn : "", buyer, winner, muni].filter(Boolean).join(" ").toLowerCase(),
+      official_id: officialId,
+      q: [titleBg, titleEn !== titleBg ? titleEn : "", buyer, winner, muni, officialName].filter(Boolean).join(" ").toLowerCase(),
     };
   });
-  return { generated_at: raw.generated_at, demo: raw.demo, window: raw.window, oblasts: raw.oblasts, projects };
+  return {
+    generated_at: raw.generated_at,
+    demo: raw.demo,
+    window: raw.window,
+    oblasts: raw.oblasts,
+    officials: raw.officials || {},
+    projects,
+  };
 }
 
 export async function loadDetail(file: string): Promise<ProjectDetail> {
@@ -111,6 +123,7 @@ export interface Filters {
   workCategory: string;
   risk: string;
   flag: string;
+  officialId: string | null;
   onlyKss: boolean;
   search: string;
   sortBy: string;
@@ -126,6 +139,7 @@ export function filterRows(rows: ProjectRow[], f: Filters): ProjectRow[] {
       if (f.risk === "flagged" ? p.risk_score < 40 : p.risk_level !== f.risk) return false;
     }
     if (f.flag && !p.flags.some((x) => x.code === f.flag)) return false;
+    if (f.officialId && p.official_id !== f.officialId) return false;
     if (f.onlyKss && p.kss_items_count <= 0) return false;
     if (term && !p.q.includes(term)) return false;
     return true;

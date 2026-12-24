@@ -46,6 +46,7 @@ from .app.services.kss_auditor import (
     parse_kss_file_bytes,
     seed_representative_kss_for_projects,
 )
+from .app.services.officials import all_officials_catalog, resolve_official
 from .app.services.ocds_importer import ingest_cais_eop_ocds_payload
 from .app.services.seed_cases import seed_sample_ocds_cases
 from .app.services.ted_eop_sync import fetch_ted_window, upsert_ted_notices
@@ -84,6 +85,7 @@ ROW_COLUMNS = [
     "kss_items_count",
     "kss_flagged_items_count",
     "kss_overcharge_eur",
+    "official_id",
 ]
 
 
@@ -91,7 +93,7 @@ def short_title(t: str) -> str:
     return t.split("(")[0].split(":")[0].strip()
 
 
-def compact_row(p: PublicWorksProject, flag_titles: dict) -> list:
+def compact_row(p: PublicWorksProject, flag_titles: dict, official_id: str | None) -> list:
     """Columnar row (see ROW_COLUMNS). Flags are [code, severity, points]; titles live in a shared lookup."""
     flags = json.loads(p.flags_json or "[]")
     for f in flags:
@@ -120,6 +122,7 @@ def compact_row(p: PublicWorksProject, flag_titles: dict) -> list:
         p.kss_items_count or 0,
         p.kss_flagged_items_count or 0,
         round(p.kss_overcharge_eur or 0.0),
+        official_id,
     ]
 
 
@@ -210,11 +213,21 @@ def main() -> int:
 
     projects = db.query(PublicWorksProject).order_by(PublicWorksProject.risk_score.desc()).all()
     flag_titles: dict = {}
-    rows = [compact_row(p, flag_titles) for p in projects]
+    catalog = all_officials_catalog()
+    used_officials: dict = {}
+    rows = []
 
     for p in projects:
+        off = resolve_official(p.governance_level, p.oblast_code, p.municipality, p.buyer_name, p.publication_date)
+        off_id = off["id"] if off else None
+        if off_id and off_id in catalog:
+            used_officials[off_id] = catalog[off_id]
+        rows.append(compact_row(p, flag_titles, off_id))
+        proj_dict = json.loads(_serialize_project(p).model_dump_json())
+        if off:
+            proj_dict["official"] = off
         detail = {
-            "project": json.loads(_serialize_project(p).model_dump_json()),
+            "project": proj_dict,
             "kss": json.loads(_build_kss_summary(db, p).model_dump_json()) if (p.kss_items_count or 0) > 0 else None,
         }
         write_json(out / "projects" / f"{safe_id(p.external_id)}.json", detail)
@@ -225,6 +238,7 @@ def main() -> int:
         "window": {"since": since, "ted_notices": fetched},
         "oblasts": [{"code": c, "bg": n["bg"], "en": n["en"]} for c, n in OBLASTS.items()],
         "flag_titles": flag_titles,
+        "officials": used_officials,
         "columns": ROW_COLUMNS,
         "rows": rows,
     }

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import BulgariaOblastMap from "@/components/BulgariaOblastMap";
+import LeadershipTimeline from "@/components/LeadershipTimeline";
 import ProjectAuditDrawer from "@/components/ProjectAuditDrawer";
 import AboutDataModal from "@/components/AboutDataModal";
 import { ScoreBar, SectionHead, Segmented } from "@/components/ui";
@@ -49,6 +50,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
   const [workCategory, setWorkCategory] = useState("");
   const [riskFilter, setRiskFilter] = useState("");
   const [flagFilter, setFlagFilter] = useState("");
+  const [officialFilter, setOfficialFilter] = useState<string | null>(null);
   const [onlyKss, setOnlyKss] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("risk_desc");
@@ -84,12 +86,13 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
             workCategory,
             risk: riskFilter,
             flag: flagFilter,
+            officialId: officialFilter,
             onlyKss,
             search: searchQuery,
             sortBy,
           })
         : initial?.topRows ?? [],
-    [all, initial, governanceLevel, selectedOblast, workCategory, riskFilter, flagFilter, onlyKss, searchQuery, sortBy]
+    [all, initial, governanceLevel, selectedOblast, workCategory, riskFilter, flagFilter, officialFilter, onlyKss, searchQuery, sortBy]
   );
 
   const overview = useMemo(() => {
@@ -118,7 +121,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
   const meta = index ?? initial;
 
   // Reset pagination whenever the filters change
-  const filterKey = `${governanceLevel}|${selectedOblast}|${workCategory}|${riskFilter}|${flagFilter}|${onlyKss}|${searchQuery}|${sortBy}`;
+  const filterKey = `${governanceLevel}|${selectedOblast}|${workCategory}|${riskFilter}|${flagFilter}|${officialFilter}|${onlyKss}|${searchQuery}|${sortBy}`;
   const [lastKey, setLastKey] = useState(filterKey);
   if (lastKey !== filterKey) {
     setLastKey(filterKey);
@@ -131,13 +134,14 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
   }, []);
   const closeDrawer = useCallback(() => setActiveRow(null), []);
 
-  const anyFilter = !!selectedOblast || !!governanceLevel || !!workCategory || !!riskFilter || !!flagFilter || onlyKss || !!searchQuery;
+  const anyFilter = !!selectedOblast || !!governanceLevel || !!workCategory || !!riskFilter || !!flagFilter || !!officialFilter || onlyKss || !!searchQuery;
   function resetFilters() {
     setSelectedOblast(null);
     setGovernanceLevel("");
     setWorkCategory("");
     setRiskFilter("");
     setFlagFilter("");
+    setOfficialFilter(null);
     setOnlyKss(false);
     setSearchQuery("");
   }
@@ -339,6 +343,15 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
                 <span className="text-paper/70">✕</span>
               </button>
             )}
+            {officialFilter && index?.officials[officialFilter] && (
+              <button
+                onClick={() => setOfficialFilter(null)}
+                className="h-7 px-3 text-[12px] bg-ink text-paper inline-flex items-center gap-2"
+              >
+                {lang === "bg" ? index.officials[officialFilter].name_bg : index.officials[officialFilter].name_en}{" "}
+                <span className="text-paper/70">✕</span>
+              </button>
+            )}
             {riskFilter && (
               <button onClick={() => setRiskFilter("")} className="h-7 px-3 text-[12px] bg-ink text-paper inline-flex items-center gap-2">
                 {riskFilter === "flagged" ? t.flaggedOnly : `${t.colRisk}: ${t[riskFilter as "critical" | "high" | "medium" | "low"]}`}
@@ -438,10 +451,24 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
           </aside>
         </section>
 
+        {/* ─────────────── Leadership timeline ─────────────── */}
+        {index && (
+          <LeadershipTimeline
+            rows={index.projects.filter(
+              (p) => (!governanceLevel || p.governance_level === governanceLevel) && (!selectedOblast || p.oblast_code === selectedOblast)
+            )}
+            officials={index.officials}
+            selectedOfficialId={officialFilter}
+            onSelectOfficial={setOfficialFilter}
+            onSelectProject={(p) => openRow(p, p.kss_overcharge_eur > 0 ? "kss" : "overview")}
+            lang={lang}
+          />
+        )}
+
         {/* ─────────────── Authorities ─────────────── */}
         {overview && overview.top_flagged_authorities.length > 0 && (
           <section className="py-12 border-b border-rule">
-            <SectionHead eyebrow={`04 — ${lang === "bg" ? "Възложители" : "Authorities"}`} title={t.topAuthoritiesTitle} />
+            <SectionHead eyebrow={`05 — ${lang === "bg" ? "Възложители" : "Authorities"}`} title={t.topAuthoritiesTitle} />
             <div className="overflow-x-auto">
               <table className="w-full text-[12.5px] min-w-[720px]">
                 <thead>
@@ -492,7 +519,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
         {/* ─────────────── Contract register ─────────────── */}
         <section className="py-12">
           <SectionHead
-            eyebrow={`05 — ${lang === "bg" ? "Регистър" : "Register"}`}
+            eyebrow={`06 — ${lang === "bg" ? "Регистър" : "Register"}`}
             title={t.explorerTitle}
             note={`${totalCount.toLocaleString("bg-BG")} ${t.projectsWord}`}
           />
@@ -585,6 +612,23 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
                         <>
                           <span className="mx-1.5 text-faint">→</span>
                           <span className="text-ink-2">{p.winner_name}</span>
+                        </>
+                      )}
+                      {p.official_id && index?.officials[p.official_id] && (
+                        <>
+                          <span className="mx-1.5 text-faint">·</span>
+                          <span className="text-muted">
+                            {index.officials[p.official_id].role === "pm"
+                              ? lang === "bg"
+                                ? "Премиер: "
+                                : "PM: "
+                              : lang === "bg"
+                              ? "Кмет: "
+                              : "Mayor: "}
+                            {lang === "bg"
+                              ? index.officials[p.official_id].name_bg
+                              : index.officials[p.official_id].name_en}
+                          </span>
                         </>
                       )}
                     </div>
