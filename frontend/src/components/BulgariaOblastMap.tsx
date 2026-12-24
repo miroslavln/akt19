@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { CurrencyMode, Lang, OblastStat, Project } from "@/lib/types";
 import { formatMoney, LABELS } from "@/lib/i18n";
 import { BULGARIA_OBLAST_PATHS } from "@/lib/bulgariaGeoPaths";
+import { C, riskColor, RISK_SCALE, SPEND_SCALE } from "@/lib/palette";
+import { Segmented, Swatch } from "@/components/ui";
 
 interface Props {
   oblasts: OblastStat[];
@@ -15,17 +17,18 @@ interface Props {
   currency: CurrencyMode;
 }
 
-// Exact projection matching Eurostat GISCO NUTS-3 Bulgaria SVG coordinate frame (0 0 780 522)
+// Projection matching the Eurostat GISCO NUTS-3 SVG frame (0 0 780 522)
 const PROJ_COS_LAT = 0.73451322;
 const PROJ_MIN_X = 16.42386732;
 const PROJ_MIN_Y = -44.215663;
 const PROJ_SCALE = 160.394248;
 const PROJ_PAD = 22.0;
 
-function gpsToSvg(lat: number, lon: number): { x: number; y: number } {
-  const x = PROJ_PAD + (lon * PROJ_COS_LAT - PROJ_MIN_X) * PROJ_SCALE;
-  const y = PROJ_PAD + (-lat - PROJ_MIN_Y) * PROJ_SCALE;
-  return { x, y };
+function gpsToSvg(lat: number, lon: number) {
+  return {
+    x: PROJ_PAD + (lon * PROJ_COS_LAT - PROJ_MIN_X) * PROJ_SCALE,
+    y: PROJ_PAD + (-lat - PROJ_MIN_Y) * PROJ_SCALE,
+  };
 }
 
 export default function BulgariaOblastMap({
@@ -38,301 +41,199 @@ export default function BulgariaOblastMap({
   currency,
 }: Props) {
   const [mode, setMode] = useState<"risk" | "spend">("risk");
-  const [showPins, setShowPins] = useState<boolean>(true);
+  const [showPins, setShowPins] = useState(true);
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const [hoveredProject, setHoveredProject] = useState<Project | null>(null);
   const t = LABELS[lang];
 
-  const statByCode = React.useMemo(() => {
-    const map: Record<string, OblastStat> = {};
-    for (const o of oblasts) map[o.oblast_code] = o;
-    return map;
+  const statByCode = useMemo(() => {
+    const m: Record<string, OblastStat> = {};
+    for (const o of oblasts) m[o.oblast_code] = o;
+    return m;
   }, [oblasts]);
 
-  const maxSpend = React.useMemo(
-    () => Math.max(1, ...oblasts.map((o) => o.total_eur)),
-    [oblasts]
-  );
+  const maxSpend = useMemo(() => Math.max(1, ...oblasts.map((o) => o.total_eur)), [oblasts]);
 
-  function getFillColor(code: string): string {
+  const fillFor = (code: string) => {
     const st = statByCode[code];
-    if (!st || st.projects_count === 0) return "#1e293b";
-
+    if (!st || st.projects_count === 0) return RISK_SCALE[0];
     if (mode === "risk") {
-      const score = Math.max(st.avg_risk_score, st.max_risk_score * 0.72);
-      if (st.critical_count > 0 || score >= 62) return "#dc2626";
-      if (st.flagged_count > 0 || score >= 40) return "#ea580c";
-      if (score >= 22) return "#d97706";
-      return "#059669";
-    } else {
-      const ratio = Math.min(1, Math.sqrt(st.total_eur / maxSpend));
-      if (ratio >= 0.75) return "#1d4ed8";
-      if (ratio >= 0.45) return "#2563eb";
-      if (ratio >= 0.2) return "#3b82f6";
-      return "#60a5fa";
+      return riskColor(Math.max(st.avg_risk_score, st.max_risk_score * 0.72));
     }
-  }
+    const r = Math.sqrt(st.total_eur / maxSpend);
+    if (r >= 0.8) return SPEND_SCALE[4];
+    if (r >= 0.55) return SPEND_SCALE[3];
+    if (r >= 0.3) return SPEND_SCALE[2];
+    return SPEND_SCALE[1];
+  };
 
-  const activeStat = hoveredCode
-    ? statByCode[hoveredCode]
-    : selectedOblast
-    ? statByCode[selectedOblast]
-    : null;
-
-  const orderedShapes = React.useMemo(() => {
-    const nonSofia = BULGARIA_OBLAST_PATHS.filter((s) => s.code !== "BG411");
+  const shapes = useMemo(() => {
+    const rest = BULGARIA_OBLAST_PATHS.filter((s) => s.code !== "BG411");
     const sofia = BULGARIA_OBLAST_PATHS.filter((s) => s.code === "BG411");
-    return [...nonSofia, ...sofia];
+    return [...rest, ...sofia];
   }, []);
 
-  const pinnedProjects = React.useMemo(
+  const pins = useMemo(
     () =>
-      projects.filter(
-        (p) =>
-          p.latitude != null &&
-          p.longitude != null &&
-          p.latitude >= 41.1 &&
-          p.latitude <= 44.3 &&
-          p.longitude >= 22.2 &&
-          p.longitude <= 28.7
-      ),
+      projects
+        .filter(
+          (p) =>
+            p.latitude != null &&
+            p.longitude != null &&
+            p.latitude >= 41.1 &&
+            p.latitude <= 44.3 &&
+            p.longitude >= 22.2 &&
+            p.longitude <= 28.7
+        )
+        // draw alerts last so they sit on top
+        .sort((a, b) => a.citizen_alerts_count - b.citizen_alerts_count || a.risk_score - b.risk_score),
     [projects]
   );
 
+  const focusStat = hoveredCode ? statByCode[hoveredCode] : selectedOblast ? statByCode[selectedOblast] : null;
+
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+    <div>
+      {/* Header row */}
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
         <div>
-          <h2 className="text-base font-semibold text-white">{t.mapTitle}</h2>
-          <p className="text-xs text-slate-400">
-            {lang === "bg"
-              ? "Кликнете върху област за филтър или върху GPS пин за КСС одит и снимки от място"
-              : "Click an Oblast to filter or click any GPS pin to inspect BoQ prices & citizen photos"}
-          </p>
+          <div className="eyebrow mb-2">01 — {lang === "bg" ? "Карта" : "Map"}</div>
+          <h2 className="text-[18px] font-medium tracking-[-0.01em]">{t.mapTitle}</h2>
+          <p className="text-[12px] text-muted mt-1">{t.mapSubtitle}</p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {selectedOblast && (
-            <button
-              onClick={() => onSelectOblast(null)}
-              className="px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition"
-            >
-              ✕ {t.clearOblast} (
-              {statByCode[selectedOblast]?.[lang === "bg" ? "name_bg" : "name_en"]}
-              )
-            </button>
-          )}
-
+        <div className="flex items-center gap-6">
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            options={[
+              { id: "risk", label: t.mapModeRisk },
+              { id: "spend", label: t.mapModeSpend },
+            ]}
+          />
+          <span className="w-px h-4 bg-rule-strong" />
           <button
             onClick={() => setShowPins((v) => !v)}
-            className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition ${
-              showPins
-                ? "bg-amber-500/20 text-amber-200 border-amber-400/50"
-                : "bg-slate-950 text-slate-400 border-slate-800 hover:text-white"
+            className={`text-[12px] pb-1 inline-flex items-center gap-1.5 ${
+              showPins ? "text-ink font-medium" : "text-muted hover:text-ink"
             }`}
           >
-            {t.gpsPinsToggle} ({pinnedProjects.length})
+            <span
+              className="inline-block w-2 h-2 rounded-full"
+              style={{ background: showPins ? C.ink : "transparent", border: `1px solid ${C.ink}` }}
+            />
+            {t.gpsPinsToggle} <span className="tnum text-muted font-normal">{pins.length}</span>
           </button>
-
-          <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800">
-            <button
-              onClick={() => setMode("risk")}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition ${
-                mode === "risk"
-                  ? "bg-rose-600 text-white"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              {t.mapModeRisk}
-            </button>
-            <button
-              onClick={() => setMode("spend")}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition ${
-                mode === "spend"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              {t.mapModeSpend}
-            </button>
-          </div>
         </div>
       </div>
 
-      <div className="relative w-full aspect-[780/555] bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900/90 rounded-xl border border-slate-800/80 overflow-hidden">
-        <svg
-          viewBox="0 0 780 555"
-          className="w-full h-full select-none"
-          aria-label="Map of Bulgaria by Oblast and GPS Project Pins"
-        >
-          <defs>
-            <filter id="bg-map-shadow" x="-5%" y="-5%" width="110%" height="110%">
-              <feDropShadow
-                dx="0"
-                dy="4"
-                stdDeviation="6"
-                floodColor="#000000"
-                floodOpacity="0.65"
-              />
-            </filter>
-          </defs>
-
-          {/* Danube & Black Sea reference labels */}
+      {/* Map canvas */}
+      <div className="relative bg-surface border border-rule">
+        <svg viewBox="0 0 780 522" className="w-full h-auto block select-none" aria-label="Map of Bulgaria">
           <text
-            x="335"
-            y="42"
+            x="330"
+            y="36"
             textAnchor="middle"
-            className="fill-sky-500/35 italic font-medium pointer-events-none"
-            style={{ fontSize: "11px", letterSpacing: "0.14em" }}
+            className="pointer-events-none"
+            style={{ fontSize: 10, letterSpacing: "0.18em", fill: C.faint, fontStyle: "italic" }}
           >
-            {lang === "bg" ? "р. Дунав" : "Danube River"}
+            {lang === "bg" ? "р. Дунав" : "Danube"}
           </text>
           <text
-            x="735"
-            y="245"
+            x="742"
+            y="250"
             textAnchor="middle"
-            transform="rotate(78 735 245)"
-            className="fill-sky-500/35 italic font-medium pointer-events-none"
-            style={{ fontSize: "11.5px", letterSpacing: "0.18em" }}
+            transform="rotate(90 742 250)"
+            className="pointer-events-none"
+            style={{ fontSize: 10, letterSpacing: "0.24em", fill: C.faint, fontStyle: "italic" }}
           >
-            {lang === "bg" ? "Черно море" : "Black Sea"}
+            {lang === "bg" ? "ЧЕРНО МОРЕ" : "BLACK SEA"}
           </text>
 
-          {/* Official 28 Oblast Polygons */}
-          <g filter="url(#bg-map-shadow)">
-            {orderedShapes.map((shape) => {
-              const isSelected = selectedOblast === shape.code;
-              const isHovered = hoveredCode === shape.code;
+          {/* Oblast polygons */}
+          <g>
+            {shapes.map((s) => {
+              const sel = selectedOblast === s.code;
+              const hov = hoveredCode === s.code;
+              const dim = selectedOblast && !sel;
               return (
                 <path
-                  key={shape.code}
-                  d={shape.path}
+                  key={s.code}
+                  d={s.path}
                   fillRule="evenodd"
-                  fill={getFillColor(shape.code)}
-                  fillOpacity={
-                    selectedOblast && !isSelected
-                      ? 0.35
-                      : isHovered
-                      ? 0.98
-                      : 0.85
-                  }
-                  stroke={
-                    isSelected
-                      ? "#ffffff"
-                      : isHovered
-                      ? "#e2e8f0"
-                      : "#0f172a"
-                  }
-                  strokeWidth={isSelected ? 2.6 : isHovered ? 1.9 : 1.15}
+                  fill={fillFor(s.code)}
+                  fillOpacity={dim ? 0.35 : 1}
+                  stroke={sel || hov ? C.ink : C.surface}
+                  strokeWidth={sel ? 1.8 : hov ? 1.2 : 0.9}
                   strokeLinejoin="round"
-                  onClick={() =>
-                    onSelectOblast(isSelected ? null : shape.code)
-                  }
-                  onMouseEnter={() => setHoveredCode(shape.code)}
+                  className="cursor-pointer transition-[fill-opacity] duration-150"
+                  onClick={() => onSelectOblast(sel ? null : s.code)}
+                  onMouseEnter={() => setHoveredCode(s.code)}
                   onMouseLeave={() => setHoveredCode(null)}
-                  className="cursor-pointer transition-opacity duration-150"
                 />
               );
             })}
           </g>
 
-          {/* Oblast Names */}
+          {/* Labels */}
           <g className="pointer-events-none">
-            {orderedShapes.map((shape) => {
-              const st = statByCode[shape.code];
-              const hasProjects = st && st.projects_count > 0;
-              const dimmed = selectedOblast && selectedOblast !== shape.code;
+            {shapes.map((s) => {
+              const dim = selectedOblast && selectedOblast !== s.code;
+              // Sofia City label sits above its pin cluster so dots never cover the text
+              const ly = s.code === "BG411" && showPins ? s.labelY - 15 : s.labelY;
               return (
-                <g key={`lbl-${shape.code}`} opacity={dimmed ? 0.42 : 0.95}>
-                  <text
-                    x={shape.labelX}
-                    y={shape.labelY}
-                    textAnchor="middle"
-                    className="fill-slate-100 font-semibold"
-                    style={{
-                      fontSize: shape.code === "BG411" ? "9.5px" : "10px",
-                      paintOrder: "stroke",
-                      stroke: "#020617",
-                      strokeWidth: "3.2px",
-                      strokeLinejoin: "round",
-                    }}
-                  >
-                    {lang === "bg" ? shape.labelBg : shape.labelEn}
-                  </text>
-                  {hasProjects && !showPins && (
-                    <text
-                      x={shape.labelX}
-                      y={shape.labelY + 11.5}
-                      textAnchor="middle"
-                      className="fill-amber-200 font-bold"
-                      style={{
-                        fontSize: "8.8px",
-                        paintOrder: "stroke",
-                        stroke: "#020617",
-                        strokeWidth: "2.8px",
-                        strokeLinejoin: "round",
-                      }}
-                    >
-                      {st.projects_count}
-                      {lang === "bg" ? " пор." : "p"}
-                    </text>
-                  )}
-                </g>
+                <text
+                  key={`l-${s.code}`}
+                  x={s.labelX}
+                  y={ly}
+                  textAnchor="middle"
+                  opacity={dim ? 0.35 : 1}
+                  style={{
+                    fontSize: s.code === "BG411" ? 8.5 : 9.5,
+                    fontWeight: 500,
+                    letterSpacing: "0.02em",
+                    fill: C.ink2,
+                    paintOrder: "stroke",
+                    stroke: "rgba(255,255,255,0.85)",
+                    strokeWidth: 2.6,
+                    strokeLinejoin: "round",
+                  }}
+                >
+                  {lang === "bg" ? s.labelBg : s.labelEn}
+                </text>
               );
             })}
           </g>
 
-          {/* Exact GPS Project Pins & Citizen Ground-Truth Alert Rings */}
+          {/* Project pins */}
           {showPins && (
             <g>
-              {pinnedProjects.map((proj) => {
-                const { x, y } = gpsToSvg(proj.latitude!, proj.longitude!);
-                const hasCitizenAlert = proj.citizen_alerts_count > 0;
-                const hasKssOvercharge = proj.kss_overcharge_eur > 0;
-                const isHov = hoveredProject?.id === proj.id;
-                const pinFill = hasCitizenAlert
-                  ? "#fef08a" // bright yellow warning beacon for citizen alert
-                  : proj.risk_score >= 65
-                  ? "#fca5a5"
-                  : proj.risk_score >= 40
-                  ? "#fdba74"
-                  : "#6ee7b7";
-
+              {pins.map((p) => {
+                const { x, y } = gpsToSvg(p.latitude!, p.longitude!);
+                const hov = hoveredProject?.id === p.id;
+                const alert = p.citizen_alerts_count > 0;
+                const kss = p.kss_overcharge_eur > 0;
                 return (
                   <g
-                    key={`pin-${proj.id}`}
-                    transform={`translate(${x.toFixed(1)}, ${y.toFixed(1)})`}
+                    key={p.id}
+                    transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+                    className="cursor-pointer"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onSelectProject(proj);
+                      onSelectProject(p);
                     }}
-                    onMouseEnter={() => setHoveredProject(proj)}
+                    onMouseEnter={() => setHoveredProject(p)}
                     onMouseLeave={() => setHoveredProject(null)}
-                    className="cursor-pointer"
                   >
-                    {hasCitizenAlert && (
-                      <circle
-                        r={isHov ? 12 : 9.5}
-                        fill="none"
-                        stroke="#facc15"
-                        strokeWidth="2"
-                        strokeOpacity="0.85"
-                      />
-                    )}
-                    {hasKssOvercharge && !hasCitizenAlert && (
-                      <circle
-                        r={isHov ? 9.5 : 7.5}
-                        fill="none"
-                        stroke="#fb7185"
-                        strokeWidth="1.6"
-                        strokeOpacity="0.85"
-                      />
+                    <circle r={10} fill="transparent" />
+                    {alert && <circle r={hov ? 9 : 7.5} fill="none" stroke={C.accent} strokeWidth={1.4} />}
+                    {kss && !alert && (
+                      <circle r={hov ? 7 : 5.5} fill="none" stroke={C.ink} strokeWidth={0.9} strokeDasharray="1.6 1.6" />
                     )}
                     <circle
-                      r={isHov ? 6 : hasCitizenAlert ? 5 : 4}
-                      fill={pinFill}
-                      stroke="#020617"
-                      strokeWidth="1.6"
+                      r={hov ? 3.8 : 2.8}
+                      fill={alert ? C.accent : C.ink}
+                      stroke={C.surface}
+                      strokeWidth={1}
                     />
                   </g>
                 );
@@ -341,98 +242,111 @@ export default function BulgariaOblastMap({
           )}
         </svg>
 
-        {/* Bottom Info / Hover Strip */}
-        <div className="absolute bottom-2 left-2.5 right-2.5 bg-slate-900/95 backdrop-blur border border-slate-700/80 rounded-lg px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          {hoveredProject ? (
-            <>
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] shrink-0">
-                  GPS {hoveredProject.latitude?.toFixed(3)}, {hoveredProject.longitude?.toFixed(3)}
-                </span>
-                <span className="font-semibold text-white truncate">
+        {/* Floating inspector */}
+        {(hoveredProject || focusStat) && (
+          <div className="absolute top-3 left-3 w-[260px] bg-surface/95 backdrop-blur-sm border border-rule p-3.5 pointer-events-none fade-in">
+            {hoveredProject ? (
+              <>
+                <div className="eyebrow">
+                  {lang === "bg" ? hoveredProject.oblast_name_bg : hoveredProject.oblast_name_en} ·{" "}
+                  <span className="tnum normal-case tracking-normal">
+                    {hoveredProject.latitude?.toFixed(3)}, {hoveredProject.longitude?.toFixed(3)}
+                  </span>
+                </div>
+                <div className="text-[12.5px] font-medium leading-snug mt-1.5 line-clamp-3">
                   {hoveredProject.title_bg}
-                </span>
-              </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="text-emerald-300 font-bold">
-                  {formatMoney(hoveredProject.effective_value_eur, currency, true)}
-                </span>
-                {hoveredProject.kss_overcharge_eur > 0 && (
-                  <span className="text-rose-300 font-semibold">
-                    КСС +{formatMoney(hoveredProject.kss_overcharge_eur, currency, true)}
-                  </span>
-                )}
-                {hoveredProject.citizen_alerts_count > 0 && (
-                  <span className="text-amber-300 font-semibold">
-                    📸 {hoveredProject.citizen_alerts_count}{" "}
-                    {lang === "bg" ? "сигнал" : "field alert"}
-                  </span>
-                )}
-              </div>
-            </>
-          ) : activeStat ? (
+                </div>
+                <dl className="grid grid-cols-2 gap-y-1.5 mt-3 text-[11.5px]">
+                  <dt className="text-muted">{t.colValue}</dt>
+                  <dd className="text-right tnum">{formatMoney(hoveredProject.effective_value_eur, currency, true)}</dd>
+                  <dt className="text-muted">{t.colRisk}</dt>
+                  <dd className="text-right tnum font-medium">{hoveredProject.risk_score}/100</dd>
+                  {hoveredProject.kss_overcharge_eur > 0 && (
+                    <>
+                      <dt className="text-muted">{t.kssOverchargeCard}</dt>
+                      <dd className="text-right tnum text-accent">
+                        +{formatMoney(hoveredProject.kss_overcharge_eur, currency, true)}
+                      </dd>
+                    </>
+                  )}
+                  {hoveredProject.citizen_alerts_count > 0 && (
+                    <>
+                      <dt className="text-muted">{t.citizenGroundTruthCard}</dt>
+                      <dd className="text-right tnum text-accent">{hoveredProject.citizen_alerts_count}</dd>
+                    </>
+                  )}
+                </dl>
+              </>
+            ) : focusStat ? (
+              <>
+                <div className="eyebrow">{focusStat.oblast_code}</div>
+                <div className="text-[15px] font-medium mt-1">
+                  {lang === "bg" ? focusStat.name_bg : focusStat.name_en}
+                </div>
+                <dl className="grid grid-cols-2 gap-y-1.5 mt-3 text-[11.5px]">
+                  <dt className="text-muted">{lang === "bg" ? "Поръчки" : "Contracts"}</dt>
+                  <dd className="text-right tnum">{focusStat.projects_count}</dd>
+                  <dt className="text-muted">{t.colValue}</dt>
+                  <dd className="text-right tnum">{formatMoney(focusStat.total_eur, currency, true)}</dd>
+                  <dt className="text-muted">{lang === "bg" ? "Рискови" : "Flagged"}</dt>
+                  <dd className="text-right tnum">{focusStat.flagged_count}</dd>
+                  <dt className="text-muted">{lang === "bg" ? "Макс. индекс" : "Max index"}</dt>
+                  <dd className="text-right tnum font-medium">{focusStat.max_risk_score}</dd>
+                </dl>
+              </>
+            ) : null}
+          </div>
+        )}
+
+        {selectedOblast && (
+          <button
+            onClick={() => onSelectOblast(null)}
+            className="absolute top-3 right-3 text-[11.5px] bg-surface border border-rule px-2.5 py-1.5 hover:border-ink transition-colors"
+          >
+            ← {t.clearOblast}
+          </button>
+        )}
+      </div>
+
+      {/* Legend */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mt-3">
+        <div className="flex flex-wrap items-center gap-4">
+          {mode === "risk" ? (
             <>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-white">
-                  {lang === "bg" ? activeStat.name_bg : activeStat.name_en}
-                </span>
-                <span className="text-slate-400">({activeStat.oblast_code})</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-slate-300">
-                  <strong className="text-white">{activeStat.projects_count}</strong>{" "}
-                  {t.projectsWord}
-                </span>
-                <span className="text-emerald-300 font-semibold">
-                  {formatMoney(activeStat.total_eur, currency, true)}
-                </span>
-                <span
-                  className={
-                    activeStat.flagged_count > 0
-                      ? "text-rose-400 font-semibold"
-                      : "text-slate-400"
-                  }
-                >
-                  {activeStat.flagged_count} {t.flaggedWord} (Max{" "}
-                  {activeStat.max_risk_score}/100)
-                </span>
-              </div>
+              <Swatch color={RISK_SCALE[1]} label={t.low} />
+              <Swatch color={RISK_SCALE[2]} label={t.medium} />
+              <Swatch color={RISK_SCALE[3]} label={t.high} />
+              <Swatch color={RISK_SCALE[4]} label={t.critical} />
+              <Swatch color={RISK_SCALE[0]} label={t.noData} />
             </>
           ) : (
-            <div className="flex flex-wrap items-center justify-between w-full gap-2 text-slate-400">
-              <span className="flex items-center gap-3">
-                <span>
-                  {lang === "bg"
-                    ? "Посочете област или GPS пин за детайли"
-                    : "Hover any Oblast or GPS pin"}
-                </span>
-                {showPins && (
-                  <span className="text-amber-300/90 text-[11px]">
-                    ◎ {lang === "bg" ? "Жълт кръг = Граждански сигнал от терен" : "Yellow halo = Citizen site alert"}
-                  </span>
-                )}
-              </span>
-              <div className="flex items-center gap-2.5 text-[11px]">
-                <span className="flex items-center gap-1">
-                  <i className="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block" />{" "}
-                  {t.low}
-                </span>
-                <span className="flex items-center gap-1">
-                  <i className="w-2.5 h-2.5 rounded-sm bg-amber-600 inline-block" />{" "}
-                  {t.medium}
-                </span>
-                <span className="flex items-center gap-1">
-                  <i className="w-2.5 h-2.5 rounded-sm bg-orange-600 inline-block" />{" "}
-                  {t.high}
-                </span>
-                <span className="flex items-center gap-1">
-                  <i className="w-2.5 h-2.5 rounded-sm bg-red-600 inline-block" />{" "}
-                  {t.critical}
-                </span>
+            <div className="flex items-center gap-2 text-[11px] text-muted">
+              <span>{lang === "bg" ? "По-малко" : "Less"}</span>
+              <div className="flex">
+                {SPEND_SCALE.slice(1).map((c) => (
+                  <span key={c} className="w-6 h-2.5" style={{ background: c }} />
+                ))}
               </div>
+              <span>{lang === "bg" ? "Повече средства" : "More spend"}</span>
             </div>
           )}
         </div>
+        {showPins && (
+          <div className="flex flex-wrap items-center gap-4 text-[11px] text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-ink inline-block" />
+              {lang === "bg" ? "Обект" : "Site"}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full inline-block border border-dashed border-ink" />
+              {lang === "bg" ? "Надценка по КСС" : "BoQ overcharge"}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full inline-block" style={{ border: `1.5px solid ${C.accent}` }} />
+              {lang === "bg" ? "Сигнал от терен" : "Site alert"}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

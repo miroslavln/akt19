@@ -148,7 +148,7 @@ def extract_physical_scope(project: PublicWorksProject) -> Dict[str, Any]:
     # 1. Kilometers (for roads/highways/rail/pipelines) — exclude "400 kV" etc.
     km_matches = re.findall(r"(\d{1,4}(?:[.,]\d{1,3})?)\s*(?:км|km)\b", text_lower)
     if km_matches and project.work_category in ("road_infrastructure", "water_sewage", "other_construction"):
-        kms = [v for m in km_matches if (v := _parse_bg_number(m)) is not None and 0.15 <= v <= 350]
+        kms = sorted({v for m in km_matches if (v := _parse_bg_number(m)) is not None and 0.15 <= v <= 350})
         if kms:
             qty = sum(kms) if len(kms) <= 3 and "участък" in text_lower and max(kms) < 15 else max(kms)
             if "автомагистрал" in text_lower or "скоростен път" in text_lower:
@@ -412,6 +412,12 @@ def evaluate_project_fraud_and_sanity(project: PublicWorksProject) -> None:
                 "and double-invoicing because physical outputs rapidly degrade or lack fixed coordinates."
             ),
         })
+
+    # Preserve evidence-based flags maintained by other services (KSS audit, citizen reports, concentration)
+    preserved_codes = {"KSS_LINE_ITEM_OVERPRICE", "CITIZEN_GROUND_TRUTH_ALERT", "BUYER_WINNER_CONCENTRATION"}
+    for existing in json.loads(project.flags_json or "[]"):
+        if existing.get("code") in preserved_codes:
+            flags.append(existing)
 
     _finalize_project_scoring(project, flags, metrics)
 

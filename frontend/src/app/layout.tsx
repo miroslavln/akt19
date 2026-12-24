@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin", "cyrillic"],
-  variable: "--font-inter",
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-plex-sans",
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Акт 19 | Мониторинг на СМР, КСС и Обществени Поръчки (akt19.bg)",
+  title: "Акт 19 — Обществени поръчки за строителство в България",
   description:
-    "Акт 19 — Мониторинг на обществените поръчки за строителство в България, поредов одит на КСС и граждански GPS контрол на място.",
+    "Акт 19 проследява публичните средства за строителство в България — държавно, областно и общинско ниво — с одит на единичните цени по КСС и граждански проверки на място.",
 };
 
 export default function RootLayout({
@@ -19,10 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="bg" className={`${inter.variable} dark h-full antialiased`}>
-      <body className="min-h-full bg-slate-950 text-slate-100 font-sans">
-        {children}
-      </body>
+    <html lang="bg" className={`${plexSans.variable} ${plexMono.variable} h-full`}>
+      <body className="min-h-full bg-paper text-ink font-sans">{children}</body>
     </html>
   );
 }

@@ -14,124 +14,109 @@ interface Props {
 export default function SyncUploadModal({ open, onClose, onSynced, lang, apiBase }: Props) {
   const [syncing, setSyncing] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const bg = lang === "bg";
 
   if (!open) return null;
 
-  async function handleLiveSync() {
+  async function liveSync() {
     setSyncing(true);
-    setStatusMsg(null);
+    setMsg(null);
     try {
-      const resp = await fetch(`${apiBase}/api/sync/live?limit=60`, { method: "POST" });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.detail || "Sync failed");
-      setStatusMsg(
-        lang === "bg"
-          ? `Успешна синхронизация: ${data.fetched} поръчки проверени (${data.inserted} нови, ${data.updated} обновени).`
-          : `Synced ${data.fetched} live Bulgarian notices (${data.inserted} new, ${data.updated} updated).`
+      const r = await fetch(`${apiBase}/api/sync/live?limit=60`, { method: "POST" });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || "Sync failed");
+      setMsg(
+        bg
+          ? `${d.fetched} обявления проверени · ${d.inserted} нови · ${d.updated} обновени`
+          : `${d.fetched} notices checked · ${d.inserted} new · ${d.updated} updated`
       );
       onSynced();
     } catch (e: unknown) {
-      setStatusMsg(e instanceof Error ? e.message : "Sync failed");
+      setMsg(e instanceof Error ? e.message : "Sync failed");
     } finally {
       setSyncing(false);
     }
   }
 
-  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  async function upload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    setStatusMsg(null);
+    setMsg(null);
     try {
       const form = new FormData();
       form.append("file", file);
-      const resp = await fetch(`${apiBase}/api/ingest/ocds`, {
-        method: "POST",
-        body: form,
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.detail || "OCDS upload failed");
-      setStatusMsg(
-        lang === "bg"
-          ? `Импортиран OCDS файл (${data.filename}): ${data.inserted} нови, ${data.updated} обновени поръчки.`
-          : `Imported CAIS EOP OCDS file (${data.filename}): ${data.inserted} new, ${data.updated} updated.`
+      const r = await fetch(`${apiBase}/api/ingest/ocds`, { method: "POST", body: form });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || "Upload failed");
+      setMsg(
+        bg
+          ? `${d.filename}: ${d.inserted} нови · ${d.updated} обновени поръчки`
+          : `${d.filename}: ${d.inserted} new · ${d.updated} updated contracts`
       );
       onSynced();
     } catch (err: unknown) {
-      setStatusMsg(err instanceof Error ? err.message : "Upload failed");
+      setMsg(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={onClose}>
-      <div
-        className="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-5 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-white">
-            {lang === "bg"
-              ? "Синхронизация с ЦАИС ЕОП / Импорт на OCDS"
-              : "Live CAIS EOP Sync & OCDS JSON Import"}
-          </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-white font-bold">
-            ✕
-          </button>
-        </div>
-
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-white">
-            1. {lang === "bg" ? "Автоматична синхронизация в реално време" : "Live Bulgarian Public Works Feed"}
-          </h3>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            {lang === "bg"
-              ? "Извлича последните български обществени поръчки за строителство (CPV 45*), огледално публикувани от ЦАИС ЕОП в европейския регистър TED eForms, и автоматично изчислява риск индекса."
-              : "Fetches the latest live Bulgarian construction & public works notices (CPV 45*) mirrored from CAIS EOP to EU TED eForms and runs automated fraud & unit-cost checks."}
-          </p>
-          <button
-            onClick={handleLiveSync}
-            disabled={syncing}
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold transition"
-          >
-            {syncing
-              ? lang === "bg"
-                ? "Извличане на поръчки..."
-                : "Syncing live tenders..."
-              : lang === "bg"
-              ? "↻ Изтегли последните поръчки за България"
-              : "↻ Sync Latest Live Bulgarian Tenders"}
-          </button>
-        </div>
-
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-white">
-            2. {lang === "bg" ? "Директен импорт на OCDS JSON от ЦАИС ЕОП / АОП" : "Upload Raw CAIS EOP / AOP OCDS JSON"}
-          </h3>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            {lang === "bg"
-              ? "Качете дневен или годишен JSON пакет по стандарта OCDS (Open Contracting Data Standard), свален от aop.bg или data.egov.bg (вкл. подпрагови общински поръчки)."
-              : "Upload any daily or archival OCDS JSON release/record package downloaded from aop.bg or data.egov.bg (including sub-threshold local municipal tenders)."}
-          </p>
-          <label className="block w-full text-center py-2.5 px-4 rounded-lg border border-dashed border-slate-600 hover:border-emerald-500 text-xs font-semibold text-slate-300 hover:text-emerald-300 cursor-pointer transition">
-            {uploading
-              ? lang === "bg"
-                ? "Обработка на файл..."
-                : "Processing OCDS JSON..."
-              : lang === "bg"
-              ? "📁 Избери OCDS .json файл"
-              : "📁 Choose CAIS EOP OCDS .json file"}
-            <input type="file" accept=".json,application/json" onChange={handleFileUpload} className="hidden" />
-          </label>
-        </div>
-
-        {statusMsg && (
-          <div className="text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-700/50 rounded-lg p-3">
-            {statusMsg}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-4 fade-in" onClick={onClose}>
+      <div className="w-full max-w-[560px] bg-surface border border-rule" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between px-7 pt-6 pb-5 border-b border-rule">
+          <div>
+            <div className="eyebrow">{bg ? "Данни" : "Data"}</div>
+            <h2 className="mt-2 text-[18px] font-medium tracking-[-0.01em]">
+              {bg ? "Обновяване на данните" : "Update the data"}
+            </h2>
           </div>
-        )}
+          <button onClick={onClose} className="text-[12px] text-muted hover:text-ink">
+            {bg ? "Затвори" : "Close"} ✕
+          </button>
+        </div>
+
+        <div className="divide-y divide-rule">
+          <div className="px-7 py-6 grid grid-cols-[28px_minmax(0,1fr)] gap-x-3">
+            <span className="text-[11px] text-faint tnum pt-0.5">01</span>
+            <div>
+              <h3 className="text-[14px] font-medium">{bg ? "Синхронизация с ЦАИС ЕОП" : "Sync with CAIS EOP"}</h3>
+              <p className="text-[12.5px] text-ink-2 leading-relaxed mt-1.5">
+                {bg
+                  ? "Изтегля най-новите обявления за строителство (CPV 45*), публикувани от ЦАИС ЕОП в TED, и преизчислява индекса на риска."
+                  : "Fetches the latest construction notices (CPV 45*) published by CAIS EOP to TED and recalculates the risk index."}
+              </p>
+              <button
+                onClick={liveSync}
+                disabled={syncing}
+                className="mt-4 h-8 px-3.5 text-[12px] font-medium bg-ink text-paper hover:bg-ink-2 disabled:opacity-40 transition-colors"
+              >
+                {syncing ? (bg ? "Синхронизиране…" : "Syncing…") : bg ? "Синхронизирай" : "Sync now"}
+              </button>
+            </div>
+          </div>
+
+          <div className="px-7 py-6 grid grid-cols-[28px_minmax(0,1fr)] gap-x-3">
+            <span className="text-[11px] text-faint tnum pt-0.5">02</span>
+            <div>
+              <h3 className="text-[14px] font-medium">{bg ? "Импорт на OCDS файл" : "Import an OCDS file"}</h3>
+              <p className="text-[12.5px] text-ink-2 leading-relaxed mt-1.5">
+                {bg
+                  ? "JSON пакет по стандарта Open Contracting от aop.bg или data.egov.bg — включително подпрагови общински поръчки."
+                  : "An Open Contracting JSON package from aop.bg or data.egov.bg — including below-threshold municipal contracts."}
+              </p>
+              <label className="mt-4 h-8 px-3.5 text-[12px] border border-rule-strong hover:border-ink cursor-pointer inline-flex items-center transition-colors">
+                {uploading ? (bg ? "Обработка…" : "Processing…") : bg ? "Избери .json файл" : "Choose .json file"}
+                <input type="file" accept=".json,application/json" onChange={upload} className="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {msg && <div className="px-7 py-4 border-t border-rule text-[12px] text-ink-2 bg-paper tnum">{msg}</div>}
       </div>
     </div>
   );

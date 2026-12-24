@@ -18,123 +18,194 @@ export function formatMoney(eur: number | null | undefined, currency: CurrencyMo
     }
   }
 
+  const small = val < 100 && val > 0;
   const formatted = new Intl.NumberFormat("bg-BG", {
-    maximumFractionDigits: val < 100 && val > 0 ? 2 : 0,
-  }).format(val < 100 && val > 0 ? Number(val.toFixed(2)) : Math.round(val));
+    maximumFractionDigits: small ? 2 : 0,
+    minimumFractionDigits: small ? 2 : 0,
+  }).format(small ? val : Math.round(val));
 
   return currency === "BGN" ? `${formatted} ${symbol}` : `${symbol}${formatted}`;
+}
+
+/** Splits a monetary value into a headline figure and its unit, for large editorial numbers. */
+export function moneyParts(
+  eur: number | null | undefined,
+  currency: CurrencyMode,
+  lang: Lang
+): { value: string; unit: string } {
+  if (eur == null || Number.isNaN(eur)) return { value: "—", unit: "" };
+  const val = currency === "BGN" ? eur * BGN_PER_EUR : eur;
+  const cur = currency === "BGN" ? (lang === "bg" ? "лв." : "BGN") : "€";
+  if (val >= 1_000_000) {
+    return {
+      value: (val / 1_000_000).toFixed(1).replace(".", lang === "bg" ? "," : "."),
+      unit: lang === "bg" ? `млн. ${cur}` : `M ${cur}`,
+    };
+  }
+  if (val >= 1_000) {
+    return {
+      value: Math.round(val / 1_000).toString(),
+      unit: lang === "bg" ? `хил. ${cur}` : `k ${cur}`,
+    };
+  }
+  return { value: Math.round(val).toString(), unit: cur };
+}
+
+export function formatNumber(n: number, lang: Lang, digits = 0): string {
+  return new Intl.NumberFormat(lang === "bg" ? "bg-BG" : "en-GB", {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: digits,
+  }).format(n);
 }
 
 export const LABELS = {
   bg: {
     appTitle: "Акт 19",
-    appSubtitle: "Мониторинг на обществените поръчки за СМР, КСС одит на цените и граждански GPS контрол (akt19.bg)",
-    syncBtn: "Данни / Синхронизация",
-    totalMonitored: "Общ наблюдаван ресурс",
-    flaggedSpend: "Средства под висок риск",
-    kssOverchargeCard: "Засечена надценка в КСС",
-    citizenGroundTruthCard: "Граждански GPS проверки",
-    singleBidderRate: "Дял с 1 кандидат",
-    avgRiskScore: "Среден риск индекс",
-    projectsWord: "проекта",
-    flaggedWord: "съмнителни",
+    appTagline: "Обществени поръчки за строителство · България",
+    syncBtn: "Данни",
+    overview: "Обзор",
+    headlineA: "публични средства за строителство са под наблюдение.",
+    headlineB: "от тях носят поне един сигнал за риск.",
+    methodology:
+      "Поръчките се извличат от ЦАИС ЕОП и се оценяват по индикатори за конкуренция, процедура, единични цени по КСС и проверки на място от граждани. Резултатът е индекс на риска от 0 до 100 — сигнал за проверка, не доказателство за нарушение.",
+    totalMonitored: "Наблюдаван ресурс",
+    flaggedSpend: "Под висок риск",
+    kssOverchargeCard: "Надценка по КСС",
+    citizenGroundTruthCard: "Проверки на място",
+    singleBidderRate: "С един кандидат",
+    avgRiskScore: "Среден индекс",
+    projectsWord: "поръчки",
+    flaggedWord: "рискови",
     allLevels: "Всички нива",
-    national: "Държавно ниво",
-    provincial: "Областно / Регионално",
-    municipal: "Общинско ниво",
-    mapTitle: "Карта на България по области и точни GPS обекти",
-    mapModeRisk: "Риск индекс",
-    mapModeSpend: "Обем средства",
-    gpsPinsToggle: "📍 GPS Пинове",
-    clearOblast: "Изчисти област",
-    govBreakdownTitle: "Разпределение на парите по ниво на управление",
-    topRedFlagsTitle: "Най-чести червени флази и КСС/теренни сигнали",
+    national: "Държавно",
+    provincial: "Областно",
+    municipal: "Общинско",
+    nationalLong: "Държавно ниво",
+    provincialLong: "Областно ниво",
+    municipalLong: "Общинско ниво",
+    lensKss: "С одит по КСС",
+    lensCitizen: "С проверка на място",
+    resetFilters: "Изчисти филтрите",
+    mapTitle: "География на риска",
+    mapSubtitle: "28 области (NUTS-3) и точни местоположения на обектите",
+    mapModeRisk: "Риск",
+    mapModeSpend: "Обем",
+    gpsPinsToggle: "Обекти",
+    clearOblast: "Цялата страна",
+    govBreakdownTitle: "По ниво на управление",
+    govBreakdownNote: "Дял на средствата под висок риск",
+    topRedFlagsTitle: "Най-чести сигнали",
+    topRedFlagsNote: "Брой поръчки по индикатор",
     topAuthoritiesTitle: "Възложители с най-висока концентрация на риск",
-    explorerTitle: "Регистър на поръчките · Одит на КСС · Теренни Снимки",
-    searchPlaceholder: "Търси по обект, община, министерство, фирма изпълнител...",
-    allCategories: "Всички категории СМР",
+    explorerTitle: "Регистър на поръчките",
+    searchPlaceholder: "Търсене по обект, община, възложител или изпълнител",
+    allCategories: "Всички категории",
     allRisks: "Всички нива на риск",
-    flaggedOnly: "Само рискови (40+ т.)",
-    critical: "Критичен риск",
-    high: "Висок риск",
-    medium: "Среден риск",
-    low: "Нисък риск",
-    sortByRisk: "Сортиране: Най-висок риск",
-    sortByOvercharge: "Сортиране: Най-голяма КСС надценка",
-    sortByValue: "Сортиране: Най-голяма сума",
-    sortByDate: "Сортиране: Най-нови",
+    flaggedOnly: "Само рискови (40+)",
+    critical: "Критичен",
+    high: "Висок",
+    medium: "Среден",
+    low: "Нисък",
+    noData: "Няма данни",
+    sortByRisk: "Най-висок риск",
+    sortByOvercharge: "Най-голяма надценка",
+    sortByValue: "Най-голяма стойност",
+    sortByDate: "Най-нови",
     doesItMakeSense: "Има ли икономически смисъл?",
     verdict_suspicious_pricing: "Завишена единична цена",
-    verdict_opaque_scope: "Неясен обем / скрита КСС",
-    verdict_low_competition: "Липса на конкуренция",
-    verdict_reasonable: "В рамките на нормата",
-    cat_road_infrastructure: "Пътища и улична мрежа",
-    cat_water_sewage: "ВиК и канализация",
-    cat_buildings_schools: "Сгради, училища и саниране",
+    verdict_opaque_scope: "Неясен обем",
+    verdict_low_competition: "Слаба конкуренция",
+    verdict_reasonable: "В нормата",
+    cat_road_infrastructure: "Пътища и улици",
+    cat_water_sewage: "ВиК",
+    cat_buildings_schools: "Сгради и училища",
     cat_parks_urban: "Паркове и градска среда",
-    cat_energy_grid: "Енергийна инфраструктура",
-    cat_other_construction: "Друго строителство (СМР)",
+    cat_energy_grid: "Енергийна мрежа",
+    cat_other_construction: "Друго строителство",
     buyer: "Възложител",
     winner: "Изпълнител",
-    pendingWinner: "В процес на избор / Непосочен",
+    pendingWinner: "Не е определен",
     bids: "оферти",
     singleBid: "1 оферта",
-    inspectBtn: "КСС & Одит",
+    colRisk: "Риск",
+    colProject: "Поръчка",
+    colValue: "Стойност",
+    colEvidence: "Доказателства",
+    sources: "Източници: ЦАИС ЕОП (app.eop.bg) чрез TED eForms · Eurostat GISCO NUTS-3 · Граждански сигнали",
   },
   en: {
     appTitle: "Akt 19",
-    appSubtitle: "Bulgarian Public Works Tracker · Bill-of-Quantities (КСС) Price Auditor · Citizen GPS Verification (akt19.bg)",
-    syncBtn: "Live Sync / OCDS Import",
-    totalMonitored: "Total Monitored Allocation",
-    flaggedSpend: "High-Risk Flagged Spend",
-    kssOverchargeCard: "Detected BoQ (КСС) Overcharge",
-    citizenGroundTruthCard: "Citizen GPS Field Reports",
-    singleBidderRate: "Single-Bidder Rate",
-    avgRiskScore: "Average Risk Score",
-    projectsWord: "projects",
+    appTagline: "Public works procurement · Bulgaria",
+    syncBtn: "Data",
+    overview: "Overview",
+    headlineA: "of public construction spending is being monitored.",
+    headlineB: "of it carries at least one risk signal.",
+    methodology:
+      "Contracts are pulled from CAIS EOP and scored on indicators for competition, procedure, Bill-of-Quantities (КСС) unit prices and citizen site checks. The result is a 0–100 risk index — a prompt for scrutiny, not proof of wrongdoing.",
+    totalMonitored: "Monitored spend",
+    flaggedSpend: "High-risk spend",
+    kssOverchargeCard: "BoQ overcharge",
+    citizenGroundTruthCard: "Site checks",
+    singleBidderRate: "Single-bidder",
+    avgRiskScore: "Average index",
+    projectsWord: "contracts",
     flaggedWord: "flagged",
-    allLevels: "All Levels",
-    national: "National / Ministries",
-    provincial: "Provincial / Regional",
-    municipal: "Municipal / Local",
-    mapTitle: "Bulgaria 28-Oblast Map & Exact GPS Project Pins",
-    mapModeRisk: "Fraud Risk",
-    mapModeSpend: "Spending",
-    gpsPinsToggle: "📍 GPS Pins",
-    clearOblast: "Clear Oblast",
-    govBreakdownTitle: "Allocation & Fraud Exposure by Governance Tier",
-    topRedFlagsTitle: "Most Frequent Fraud, BoQ & Ground-Truth Flags",
-    topAuthoritiesTitle: "Contracting Authorities with Highest Risk Concentration",
-    explorerTitle: "Public Works Explorer · BoQ (КСС) Line Audit · Citizen Photos",
-    searchPlaceholder: "Search project, municipality, agency, contractor...",
-    allCategories: "All Public Works Sectors",
-    allRisks: "All Risk Levels",
-    flaggedOnly: "Flagged Only (Score 40+)",
-    critical: "Critical Risk",
-    high: "High Risk",
-    medium: "Medium Risk",
-    low: "Low Risk",
-    sortByRisk: "Sort: Highest Fraud Risk",
-    sortByOvercharge: "Sort: Highest BoQ Overcharge",
-    sortByValue: "Sort: Largest Budget",
-    sortByDate: "Sort: Most Recent",
+    allLevels: "All levels",
+    national: "National",
+    provincial: "Provincial",
+    municipal: "Municipal",
+    nationalLong: "National level",
+    provincialLong: "Provincial level",
+    municipalLong: "Municipal level",
+    lensKss: "BoQ audited",
+    lensCitizen: "Site-checked",
+    resetFilters: "Clear filters",
+    mapTitle: "Geography of risk",
+    mapSubtitle: "28 provinces (NUTS-3) and exact project locations",
+    mapModeRisk: "Risk",
+    mapModeSpend: "Spend",
+    gpsPinsToggle: "Sites",
+    clearOblast: "Whole country",
+    govBreakdownTitle: "By level of government",
+    govBreakdownNote: "Share of spend under high risk",
+    topRedFlagsTitle: "Most frequent signals",
+    topRedFlagsNote: "Contracts per indicator",
+    topAuthoritiesTitle: "Authorities with the highest risk concentration",
+    explorerTitle: "Contract register",
+    searchPlaceholder: "Search project, municipality, authority or contractor",
+    allCategories: "All categories",
+    allRisks: "All risk levels",
+    flaggedOnly: "Flagged only (40+)",
+    critical: "Critical",
+    high: "High",
+    medium: "Medium",
+    low: "Low",
+    noData: "No data",
+    sortByRisk: "Highest risk",
+    sortByOvercharge: "Largest overcharge",
+    sortByValue: "Largest value",
+    sortByDate: "Most recent",
     doesItMakeSense: "Does the money make sense?",
-    verdict_suspicious_pricing: "Overpriced Unit Cost",
-    verdict_opaque_scope: "Opaque Scope / Hidden BoQ",
-    verdict_low_competition: "Suppressed Competition",
-    verdict_reasonable: "Reasonable / Within Norms",
-    cat_road_infrastructure: "Roads, Streets & Bridges",
-    cat_water_sewage: "Water Mains & Sewerage",
-    cat_buildings_schools: "Public Buildings & Schools",
-    cat_parks_urban: "Parks & Urban Spaces",
-    cat_energy_grid: "Energy & Power Grid",
-    cat_other_construction: "Other Civil Works",
+    verdict_suspicious_pricing: "Inflated unit cost",
+    verdict_opaque_scope: "Opaque scope",
+    verdict_low_competition: "Weak competition",
+    verdict_reasonable: "Within norms",
+    cat_road_infrastructure: "Roads & streets",
+    cat_water_sewage: "Water & sewage",
+    cat_buildings_schools: "Buildings & schools",
+    cat_parks_urban: "Parks & public space",
+    cat_energy_grid: "Energy grid",
+    cat_other_construction: "Other construction",
     buyer: "Authority",
     winner: "Contractor",
-    pendingWinner: "Pending Award / Unlisted",
+    pendingWinner: "Not yet awarded",
     bids: "bids",
     singleBid: "1 bid",
-    inspectBtn: "BoQ & Audit",
+    colRisk: "Risk",
+    colProject: "Contract",
+    colValue: "Value",
+    colEvidence: "Evidence",
+    sources: "Sources: CAIS EOP (app.eop.bg) via TED eForms · Eurostat GISCO NUTS-3 · Citizen reports",
   },
 } as const;
 
@@ -143,13 +214,22 @@ export function getCategoryLabel(cat: string, lang: Lang): string {
   return LABELS[lang][key] || cat;
 }
 
-export function getGovernanceLabel(level: string, lang: Lang): string {
-  if (level === "national") return LABELS[lang].national;
-  if (level === "provincial") return LABELS[lang].provincial;
-  return LABELS[lang].municipal;
+export function getGovernanceLabel(level: string, lang: Lang, long = false): string {
+  const t = LABELS[lang];
+  if (level === "national") return long ? t.nationalLong : t.national;
+  if (level === "provincial") return long ? t.provincialLong : t.provincial;
+  return long ? t.municipalLong : t.municipal;
 }
 
 export function getVerdictLabel(verdict: string, lang: Lang): string {
   const key = `verdict_${verdict}` as keyof typeof LABELS.bg;
   return LABELS[lang][key] || verdict;
+}
+
+export function getRiskLabel(level: string, lang: Lang): string {
+  const t = LABELS[lang];
+  if (level === "critical") return t.critical;
+  if (level === "high") return t.high;
+  if (level === "medium") return t.medium;
+  return t.low;
 }
