@@ -351,12 +351,12 @@ def benchmark_and_save_kss_rows(
             "title_en": f"Inflated BoQ (КСС) Line Items: {flagged_count} items (+€{total_overcharge_eur:,.0f} excess)",
             "detail_bg": (
                 f"Одитът на Количествено-стойностната сметка (КСС) откри {flagged_count} позиции над пазарните цени "
-                f"с обща надценка ~€{total_overcharge_eur:,.0f} ({total_overcharge_eur * BGN_PER_EUR:,.0f} лв.). "
+                f"с обща надценка ~€{total_overcharge_eur:,.0f}. "
                 f"Най-голямо отклонение: {worst_item_desc_bg}."
             ),
             "detail_en": (
                 f"Line-item Bill of Quantities (КСС) audit detected {flagged_count} overpriced construction positions "
-                f"totaling ~€{total_overcharge_eur:,.0f} ({total_overcharge_eur * BGN_PER_EUR:,.0f} BGN) above market ceilings. "
+                f"totaling ~€{total_overcharge_eur:,.0f} above market ceilings. "
                 f"Peak anomaly: {worst_item_desc_en}."
             ),
         })

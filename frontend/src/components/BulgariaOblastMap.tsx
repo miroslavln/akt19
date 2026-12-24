@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CurrencyMode, Lang, OblastStat, ProjectRow } from "@/lib/types";
+import { Lang, OblastStat, ProjectRow } from "@/lib/types";
 import { formatMoney, LABELS } from "@/lib/i18n";
 import { BULGARIA_OBLAST_PATHS } from "@/lib/bulgariaGeoPaths";
 import { C, riskColor, RISK_SCALE, SPEND_SCALE } from "@/lib/palette";
@@ -15,7 +15,6 @@ interface Props {
   onSelectOblast: (code: string | null) => void;
   onSelectProject: (proj: ProjectRow) => void;
   lang: Lang;
-  currency: CurrencyMode;
 }
 
 // Projection matching the Eurostat GISCO NUTS-3 SVG frame (0 0 780 522)
@@ -40,7 +39,6 @@ export default function BulgariaOblastMap({
   onSelectOblast,
   onSelectProject,
   lang,
-  currency,
 }: Props) {
   const [mode, setMode] = useState<"risk" | "spend">("risk");
   const [showPins, setShowPins] = useState(true);
@@ -264,14 +262,14 @@ export default function BulgariaOblastMap({
                 </div>
                 <dl className="grid grid-cols-2 gap-y-1.5 mt-3 text-[11.5px]">
                   <dt className="text-muted">{t.colValue}</dt>
-                  <dd className="text-right tnum">{formatMoney(hoveredProject.effective_value_eur, currency, true)}</dd>
+                  <dd className="text-right tnum">{formatMoney(hoveredProject.effective_value_eur, true)}</dd>
                   <dt className="text-muted">{t.colRisk}</dt>
                   <dd className="text-right tnum font-medium">{hoveredProject.risk_score}/100</dd>
                   {hoveredProject.kss_overcharge_eur > 0 && (
                     <>
                       <dt className="text-muted">{t.kssOverchargeCard}</dt>
                       <dd className="text-right tnum text-accent">
-                        +{formatMoney(hoveredProject.kss_overcharge_eur, currency, true)}
+                        +{formatMoney(hoveredProject.kss_overcharge_eur, true)}
                       </dd>
                     </>
                   )}
@@ -287,7 +285,7 @@ export default function BulgariaOblastMap({
                   <dt className="text-muted">{lang === "bg" ? "Поръчки" : "Contracts"}</dt>
                   <dd className="text-right tnum">{focusStat.projects_count}</dd>
                   <dt className="text-muted">{t.colValue}</dt>
-                  <dd className="text-right tnum">{formatMoney(focusStat.total_eur, currency, true)}</dd>
+                  <dd className="text-right tnum">{formatMoney(focusStat.total_eur, true)}</dd>
                   <dt className="text-muted">{lang === "bg" ? "Рискови" : "Flagged"}</dt>
                   <dd className="text-right tnum">{focusStat.flagged_count}</dd>
                   <dt className="text-muted">{lang === "bg" ? "Макс. индекс" : "Max index"}</dt>

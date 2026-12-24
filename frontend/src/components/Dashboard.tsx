@@ -8,7 +8,7 @@ import { ScoreBar, SectionHead, Segmented } from "@/components/ui";
 import { computeOblastStats, computeOverview, filterRows, loadIndex } from "@/lib/data";
 import { formatMoney, getCategoryLabel, getGovernanceLabel, LABELS, moneyParts } from "@/lib/i18n";
 import { C, riskTextColor, RISK_SCALE, severityColor } from "@/lib/palette";
-import { CurrencyMode, DataIndex, Lang, OblastStat, OverviewData, ProjectRow } from "@/lib/types";
+import { DataIndex, Lang, OblastStat, OverviewData, ProjectRow } from "@/lib/types";
 
 type DrawerTab = "overview" | "kss";
 
@@ -43,7 +43,6 @@ function formatDate(iso: string, lang: Lang) {
 
 export default function Dashboard({ initial }: { initial: InitialData | null }) {
   const [lang, setLang] = useState<Lang>("bg");
-  const [currency, setCurrency] = useState<CurrencyMode>("EUR");
 
   const [governanceLevel, setGovernanceLevel] = useState("");
   const [selectedOblast, setSelectedOblast] = useState<string | null>(null);
@@ -144,7 +143,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
   }
 
   const flaggedShare = overview && overview.total_spend_eur > 0 ? Math.round((overview.flagged_spend_eur / overview.total_spend_eur) * 100) : 0;
-  const headlineSpend = moneyParts(overview?.total_spend_eur, currency, lang);
+  const headlineSpend = moneyParts(overview?.total_spend_eur, lang);
   const selectedOblastName = selectedOblast
     ? oblasts.find((o) => o.oblast_code === selectedOblast)?.[lang === "bg" ? "name_bg" : "name_en"]
     : null;
@@ -156,12 +155,12 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
   const kpis = [
     {
       label: t.totalMonitored,
-      parts: moneyParts(overview?.total_spend_eur, currency, lang),
+      parts: moneyParts(overview?.total_spend_eur, lang),
       caption: `${(overview?.total_projects ?? 0).toLocaleString("bg-BG")} ${t.projectsWord}`,
     },
     {
       label: t.flaggedSpend,
-      parts: moneyParts(overview?.flagged_spend_eur, currency, lang),
+      parts: moneyParts(overview?.flagged_spend_eur, lang),
       caption: `${(overview?.flagged_projects_count ?? 0).toLocaleString("bg-BG")} ${t.flaggedWord} · ${flaggedShare}%`,
       color: C.accent,
     },
@@ -180,7 +179,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
     overview && overview.kss_audited_projects_count > 0
       ? {
           label: t.kssOverchargeCard,
-          parts: moneyParts(overview.total_kss_overcharge_eur, currency, lang),
+          parts: moneyParts(overview.total_kss_overcharge_eur, lang),
           prefix: "+",
           caption: lang === "bg" ? `${overview.kss_audited_projects_count} одитирани КСС` : `${overview.kss_audited_projects_count} audited BoQs`,
           color: C.accent,
@@ -210,10 +209,6 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
           </div>
           <div className="flex items-center gap-6">
             <Segmented value={lang} onChange={setLang} options={[{ id: "bg", label: "БГ" }, { id: "en", label: "EN" }]} />
-            <span className="w-px h-4 bg-rule-strong hidden sm:block" />
-            <div className="hidden sm:block">
-              <Segmented value={currency} onChange={setCurrency} options={[{ id: "EUR", label: "EUR" }, { id: "BGN", label: "BGN" }]} />
-            </div>
             <button
               onClick={() => setAboutOpen(true)}
               className="h-8 px-3.5 text-[12px] font-medium border border-ink hover:bg-ink hover:text-paper transition-colors"
@@ -369,7 +364,6 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
               onSelectOblast={(c) => interactive && setSelectedOblast(c)}
               onSelectProject={(p) => openRow(p, p.kss_overcharge_eur > 0 ? "kss" : "overview")}
               lang={lang}
-              currency={currency}
             />
           </div>
 
@@ -391,7 +385,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
                         <span className={`${active ? "font-medium" : ""} group-hover:underline underline-offset-4`}>
                           {getGovernanceLabel(g.level, lang, true)}
                         </span>
-                        <span className="tnum">{formatMoney(g.total_eur, currency, true)}</span>
+                        <span className="tnum">{formatMoney(g.total_eur, true)}</span>
                       </div>
                       <div className="mt-2 h-2.5 bg-sunk">
                         <div className="h-full flex" style={{ width: `${Math.max(2, w)}%` }}>
@@ -476,7 +470,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
                         {a.flagged_count}
                         <span className="text-faint">/{a.count}</span>
                       </td>
-                      <td className="py-3 text-right pl-6 tnum">{formatMoney(a.total_eur, currency, true)}</td>
+                      <td className="py-3 text-right pl-6 tnum">{formatMoney(a.total_eur, true)}</td>
                       <td className="py-3 pl-8">
                         <div className="flex items-center gap-3">
                           <div className="flex-1">
@@ -608,7 +602,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
                   </div>
 
                   <div className="col-start-2 lg:col-start-auto lg:text-right">
-                    <div className="text-[15px] tnum">{formatMoney(p.effective_value_eur, currency)}</div>
+                    <div className="text-[15px] tnum">{formatMoney(p.effective_value_eur)}</div>
                     <div className="text-[11.5px] text-muted tnum mt-0.5">
                       {p.bids_count != null && p.bids_count > 0 ? (
                         <span style={{ color: p.bids_count === 1 ? C.accent : undefined }}>
@@ -635,7 +629,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
                       }`}
                     >
                       {p.kss_overcharge_eur > 0
-                        ? `+${formatMoney(p.kss_overcharge_eur, currency, true)}`
+                        ? `+${formatMoney(p.kss_overcharge_eur, true)}`
                         : p.kss_items_count > 0
                         ? lang === "bg"
                           ? "В норма ✓"
@@ -687,7 +681,6 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
         initialTab={drawerTab}
         onClose={closeDrawer}
         lang={lang}
-        currency={currency}
       />
 
       <AboutDataModal open={aboutOpen} onClose={() => setAboutOpen(false)} lang={lang} meta={meta} total={initial?.total ?? index?.projects.length ?? 0} />

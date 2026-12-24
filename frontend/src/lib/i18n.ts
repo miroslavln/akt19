@@ -1,64 +1,45 @@
-import { CurrencyMode, Lang } from "./types";
+import { Lang } from "./types";
 
-export const BGN_PER_EUR = 1.95583;
-
-export function formatMoney(eur: number | null | undefined, currency: CurrencyMode, compact = false): string {
+export function formatMoney(eur: number | null | undefined, compact = false): string {
   if (eur == null || Number.isNaN(eur)) return "—";
-  const val = currency === "BGN" ? eur * BGN_PER_EUR : eur;
-  const symbol = currency === "BGN" ? "лв." : "€";
 
   if (compact) {
-    if (val >= 1_000_000_000) {
-      const b = (val / 1_000_000_000).toFixed(2);
-      return currency === "BGN" ? `${b} млрд. лв.` : `€${b}B`;
-    }
-    if (val >= 1_000_000) {
-      const m = (val / 1_000_000).toFixed(2);
-      return currency === "BGN" ? `${m} млн. лв.` : `€${m}M`;
-    }
-    if (val >= 1_000) {
-      const k = Math.round(val / 1_000);
-      return currency === "BGN" ? `${k} хил. лв.` : `€${k}k`;
-    }
+    if (eur >= 1_000_000_000) return `€${(eur / 1_000_000_000).toFixed(2)}B`;
+    if (eur >= 1_000_000) return `€${(eur / 1_000_000).toFixed(2)}M`;
+    if (eur >= 1_000) return `€${Math.round(eur / 1_000)}k`;
   }
 
-  const small = val < 100 && val > 0;
+  const small = eur < 100 && eur > 0;
   const formatted = new Intl.NumberFormat("bg-BG", {
     maximumFractionDigits: small ? 2 : 0,
     minimumFractionDigits: small ? 2 : 0,
-  }).format(small ? val : Math.round(val));
+  }).format(small ? eur : Math.round(eur));
 
-  return currency === "BGN" ? `${formatted} ${symbol}` : `${symbol}${formatted}`;
+  return `€${formatted}`;
 }
 
 /** Splits a monetary value into a headline figure and its unit, for large editorial numbers. */
-export function moneyParts(
-  eur: number | null | undefined,
-  currency: CurrencyMode,
-  lang: Lang
-): { value: string; unit: string } {
+export function moneyParts(eur: number | null | undefined, lang: Lang): { value: string; unit: string } {
   if (eur == null || Number.isNaN(eur)) return { value: "—", unit: "" };
-  const val = currency === "BGN" ? eur * BGN_PER_EUR : eur;
-  const cur = currency === "BGN" ? (lang === "bg" ? "лв." : "BGN") : "€";
-  if (val >= 1_000_000_000) {
+  if (eur >= 1_000_000_000) {
     return {
-      value: (val / 1_000_000_000).toFixed(2).replace(".", lang === "bg" ? "," : "."),
-      unit: lang === "bg" ? `млрд. ${cur}` : `B ${cur}`,
+      value: (eur / 1_000_000_000).toFixed(2).replace(".", lang === "bg" ? "," : "."),
+      unit: lang === "bg" ? "млрд. €" : "B €",
     };
   }
-  if (val >= 1_000_000) {
+  if (eur >= 1_000_000) {
     return {
-      value: (val / 1_000_000).toFixed(1).replace(".", lang === "bg" ? "," : "."),
-      unit: lang === "bg" ? `млн. ${cur}` : `M ${cur}`,
+      value: (eur / 1_000_000).toFixed(1).replace(".", lang === "bg" ? "," : "."),
+      unit: lang === "bg" ? "млн. €" : "M €",
     };
   }
-  if (val >= 1_000) {
+  if (eur >= 1_000) {
     return {
-      value: Math.round(val / 1_000).toString(),
-      unit: lang === "bg" ? `хил. ${cur}` : `k ${cur}`,
+      value: Math.round(eur / 1_000).toString(),
+      unit: lang === "bg" ? "хил. €" : "k €",
     };
   }
-  return { value: Math.round(val).toString(), unit: cur };
+  return { value: Math.round(eur).toString(), unit: "€" };
 }
 
 export function formatNumber(n: number, lang: Lang, digits = 0): string {

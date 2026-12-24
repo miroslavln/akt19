@@ -8,8 +8,6 @@ from sqlalchemy.orm import Session
 
 from ..models import PublicWorksProject
 
-BGN_PER_EUR = 1.95583
-
 # Reference Bulgarian Construction & Public Works Unit-Cost Benchmarks (EUR, excl. extreme tunnels/mega-structures)
 BENCHMARKS: Dict[str, Dict[str, Any]] = {
     "road_municipal_km": {
@@ -238,11 +236,11 @@ def evaluate_project_fraud_and_sanity(project: PublicWorksProject) -> None:
                 "title_bg": f"Екстремно завишена единична цена ({ratio:.1f}x над нормата)",
                 "title_en": f"Extreme Unit-Cost Anomaly ({ratio:.1f}x above engineering benchmark)",
                 "detail_bg": (
-                    f"Изчислената цена е €{unit_cost:,.0f} / {u_bg} ({unit_cost * BGN_PER_EUR:,.0f} лв./{u_bg}) "
+                    f"Изчислената цена е €{unit_cost:,.0f} / {u_bg} "
                     f"при референтен таван €{bm_max:,.0f} / {u_bg} за този вид СМР."
                 ),
                 "detail_en": (
-                    f"Implied unit cost is €{unit_cost:,.0f} per {u_en} ({unit_cost * BGN_PER_EUR:,.0f} BGN/{u_en}), "
+                    f"Implied unit cost is €{unit_cost:,.0f} per {u_en}, "
                     f"which is {ratio:.1f}x above the upper Bulgarian reference norm of €{bm_max:,.0f} per {u_en}."
                 ),
             })
@@ -274,11 +272,11 @@ def evaluate_project_fraud_and_sanity(project: PublicWorksProject) -> None:
             "title_bg": "Липса на конкретни физически обеми при висок бюджет",
             "title_en": "Opaque Physical Scope on High-Value Budget",
             "detail_bg": (
-                f"Поръчка за €{val_eur:,.0f} ({val_eur * BGN_PER_EUR:,.0f} лв.) без посочени в обявлението "
+                f"Поръчка за €{val_eur:,.0f} без посочени в обявлението "
                 f"квадратура (кв.м), дължина (км/м) или точни количества СМР — затруднява гражданския контрол дали парите са оправдани."
             ),
             "detail_en": (
-                f"A €{val_eur:,.0f} ({val_eur * BGN_PER_EUR:,.0f} BGN) public works contract lacks measurable physical quantities "
+                f"A €{val_eur:,.0f} public works contract lacks measurable physical quantities "
                 f"(km, m², linear meters, or unit counts) in its public description, making external price sanity checks opaque."
             ),
         })
@@ -524,7 +522,6 @@ def synthesize_sanity_narrative(
 ) -> Tuple[str, str, List[Dict[str, str]]]:
     """Build clear bilingual 'Does the money make sense?' engineering & fraud assessment + ЗДОИ questions."""
     val_eur = project.effective_value_eur or 0.0
-    val_bgn = project.effective_value_bgn or round(val_eur * BGN_PER_EUR, 2)
     unit_cost = metrics.get("unit_cost_eur")
     qty = metrics.get("quantity")
 
@@ -535,13 +532,13 @@ def synthesize_sanity_narrative(
         u_en = metrics["unit_label_en"]
         if ratio >= 1.3:
             price_bg = (
-                f"При обем от {qty:g} {u_bg} единичната цена възлиза на €{unit_cost:,.0f}/{u_bg} "
-                f"({unit_cost * BGN_PER_EUR:,.0f} лв./{u_bg}), което е {ratio:.1f} пъти над референтния таван за България — "
+                f"При обем от {qty:g} {u_bg} единичната цена възлиза на €{unit_cost:,.0f}/{u_bg}, "
+                f"което е {ratio:.1f} пъти над референтния таван за България — "
                 f"разходът НЕ изглежда икономически обоснован без извънредни геоложки или конструктивни причини."
             )
             price_en = (
-                f"For {qty:g} {u_en}, the implied unit cost is €{unit_cost:,.0f}/{u_en} "
-                f"({unit_cost * BGN_PER_EUR:,.0f} BGN/{u_en}) — {ratio:.1f}x above Bulgarian engineering reference ceilings. "
+                f"For {qty:g} {u_en}, the implied unit cost is €{unit_cost:,.0f}/{u_en} — "
+                f"{ratio:.1f}x above Bulgarian engineering reference ceilings. "
                 f"The price does NOT make economic sense unless extraordinary structural works are proven."
             )
         else:
@@ -554,15 +551,15 @@ def synthesize_sanity_narrative(
                 f"which falls within normal Bulgarian reference benchmarks ({metrics['benchmark_label_en']})."
             )
     elif metrics.get("has_quantified_scope"):
-        price_bg = f"Обявлението съдържа технически количества за бюджет от €{val_eur:,.0f} ({val_bgn:,.0f} лв.)."
-        price_en = f"The notice specifies technical quantities for a budget of €{val_eur:,.0f} ({val_bgn:,.0f} BGN)."
+        price_bg = f"Обявлението съдържа технически количества за бюджет от €{val_eur:,.0f}."
+        price_en = f"The notice specifies technical quantities for a budget of €{val_eur:,.0f}."
     else:
         price_bg = (
-            f"За бюджет от €{val_eur:,.0f} ({val_bgn:,.0f} лв.) публичното описание не посочва конкретни квадратни метри, "
+            f"За бюджет от €{val_eur:,.0f} публичното описание не посочва конкретни квадратни метри, "
             f"километри или единични количества, което прави директната проверка на единичната цена невъзможна без отваряне на КСС."
         )
         price_en = (
-            f"For a budget of €{val_eur:,.0f} ({val_bgn:,.0f} BGN), the public notice omits concrete square meters, "
+            f"For a budget of €{val_eur:,.0f}, the public notice omits concrete square meters, "
             f"kilometers, or unit counts, preventing external unit-price verification without inspecting the full Bill of Quantities (КСС)."
         )
 
@@ -635,7 +632,7 @@ async def run_llm_deep_audit(
         f"Authority ({project.governance_level}, {project.oblast_name_bg}): {project.buyer_name}\n"
         f"Contractor: {project.winner_name or 'Not yet awarded'}\n"
         f"Estimated Value: EUR {project.estimated_value_eur}\n"
-        f"Awarded Value: EUR {project.awarded_value_eur} (Effective: EUR {project.effective_value_eur:,.2f} / BGN {project.effective_value_bgn:,.2f})\n"
+        f"Awarded Value: EUR {project.awarded_value_eur} (Effective: EUR {project.effective_value_eur:,.2f})\n"
         f"Procedure: {project.procedure_type} | Notice Type: {project.notice_type} | Bids Count: {project.bids_count}\n"
         f"Description: {project.description_bg}\n"
         f"Extracted Engineering Metrics: {json.dumps(metrics, ensure_ascii=False)}\n"

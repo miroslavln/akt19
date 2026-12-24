@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CurrencyMode, KssSummary, Lang, ProjectDetail, ProjectRow } from "@/lib/types";
+import { KssSummary, Lang, ProjectDetail, ProjectRow } from "@/lib/types";
 import {
   formatMoney,
   formatNumber,
@@ -23,7 +23,6 @@ interface Props {
   initialTab?: Tab;
   onClose: () => void;
   lang: Lang;
-  currency: CurrencyMode;
 }
 
 /** Removes the redundant wrapper prefix on OCDS identifiers ("OCDS-ocds-…" → "ocds-…"). */
@@ -52,7 +51,7 @@ function BlockTitle({ n, children, right }: { n: string; children: React.ReactNo
   );
 }
 
-export default function ProjectAuditDrawer({ row, initialTab = "overview", onClose, lang, currency }: Props) {
+export default function ProjectAuditDrawer({ row, initialTab = "overview", onClose, lang }: Props) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [detail, setDetail] = useState<ProjectDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -89,8 +88,7 @@ export default function ProjectAuditDrawer({ row, initialTab = "overview", onClo
   const m = project?.extracted_metrics || { has_quantified_scope: false };
   const lat = row.latitude ?? 42.6977;
   const lon = row.longitude ?? 23.3219;
-  const money = (n: number | null | undefined, compact = false) => formatMoney(n, currency, compact);
-  const altMoney = (n: number | null | undefined) => formatMoney(n, currency === "EUR" ? "BGN" : "EUR");
+  const money = (n: number | null | undefined, compact = false) => formatMoney(n, compact);
   const kss = localKss ?? detail?.kss ?? null;
 
   async function onKssFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -142,7 +140,7 @@ ${project.buyer_name}
 
 Относно: Обществена поръчка „${project.title_bg}“ (№ ${cleanId(project.external_id)}${
       project.eop_url ? `, ЦАИС ЕОП: ${project.eop_url}` : ""
-    }) на стойност €${project.effective_value_eur.toLocaleString("bg-BG")} (${project.effective_value_bgn.toLocaleString("bg-BG")} лв.)
+    }) на стойност €${project.effective_value_eur.toLocaleString("bg-BG")}
 
 ${extra}На основание чл. 4 и чл. 24 от ЗДОИ моля да ми бъде предоставена по електронен път следната информация:
 
@@ -272,7 +270,6 @@ ${qs}
                   </Fact>
                   <Fact label={bg ? "Договорена стойност" : "Contract value"}>
                     <span className="tnum">{money(project.effective_value_eur)}</span>
-                    <span className="text-muted text-[12px] tnum ml-2">{altMoney(project.effective_value_eur)}</span>
                   </Fact>
                   <Fact label={bg ? "Прогнозна стойност" : "Estimated value"}>
                     <span className="tnum">{project.estimated_value_eur ? money(project.estimated_value_eur) : "—"}</span>

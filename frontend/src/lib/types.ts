@@ -1,5 +1,4 @@
 export type Lang = "bg" | "en";
-export type CurrencyMode = "EUR" | "BGN";
 
 export interface RedFlag {
   code: string;
@@ -123,7 +122,6 @@ export interface Project {
   estimated_value_eur?: number | null;
   awarded_value_eur?: number | null;
   effective_value_eur: number;
-  effective_value_bgn: number;
   bids_count?: number | null;
   publication_date?: string | null;
   deadline_date?: string | null;
