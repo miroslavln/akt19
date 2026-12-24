@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 import json
 from typing import Any, Dict, List, Optional
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -10,20 +10,15 @@ from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
 from .database import Base, SessionLocal, UPLOADS_DIR, engine, ensure_sqlite_columns, get_db
-from .models import CitizenFieldReport, KssLineItem, PublicWorksProject
+from .models import KssLineItem, PublicWorksProject
 from .schemas import (
     AuditRequest,
-    CitizenReportOut,
     KssLineItemOut,
     KssSummaryOut,
     ProjectListResponse,
     ProjectOut,
 )
-from .services.citizen_verification import (
-    backfill_all_project_gps,
-    create_citizen_report,
-    seed_initial_citizen_reports,
-)
+from .services.gps import backfill_all_project_gps
 from .services.fraud_sanity_engine import run_llm_deep_audit
 from .services.geo_classifier import OBLASTS
 from .services.kss_auditor import (
@@ -87,23 +82,6 @@ def _serialize_project(p: PublicWorksProject) -> ProjectOut:
         kss_items_count=p.kss_items_count or 0,
         kss_flagged_items_count=p.kss_flagged_items_count or 0,
         kss_overcharge_eur=p.kss_overcharge_eur or 0.0,
-        citizen_reports_count=p.citizen_reports_count or 0,
-        citizen_alerts_count=p.citizen_alerts_count or 0,
-    )
-
-
-def _serialize_report(r: CitizenFieldReport) -> CitizenReportOut:
-    return CitizenReportOut(
-        id=r.id,
-        project_id=r.project_id,
-        author_name=r.author_name,
-        verdict=r.verdict,
-        note=r.note,
-        photo_url=r.photo_url,
-        gps_lat=r.gps_lat,
-        gps_lon=r.gps_lon,
-        upvotes=r.upvotes or 1,
-        created_at=r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "",
     )
 
 
@@ -122,7 +100,6 @@ async def lifespan(app: FastAPI):
                 print(f"[startup] Live TED/CAIS EOP sync skipped or partial: {exc}")
         backfill_all_project_gps(db)
         seed_representative_kss_for_projects(db)
-        seed_initial_citizen_reports(db)
     finally:
         db.close()
     yield
@@ -130,7 +107,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="BG Public Works Watch API",
-    description="Monitors Bulgarian national, provincial, and municipal public works procurement, KSS Bills of Quantities, and Citizen Ground-Truth verification.",
+    description="Monitors Bulgarian national, provincial, and municipal public works procurement and KSS Bills of Quantities.",
     version="2.0.0",
     lifespan=lifespan,
 )
@@ -152,7 +129,6 @@ def health_check(db: Session = Depends(get_db)) -> Dict[str, Any]:
         "status": "ok",
         "projects_count": db.query(PublicWorksProject).count(),
         "kss_items_count": db.query(KssLineItem).count(),
-        "citizen_reports_count": db.query(CitizenFieldReport).count(),
     }
 
 
@@ -181,8 +157,6 @@ def get_overview(
 
     total_kss_overcharge_eur = sum(p.kss_overcharge_eur or 0.0 for p in projects)
     kss_audited_count = sum(1 for p in projects if (p.kss_items_count or 0) > 0)
-    citizen_reports_total = sum(p.citizen_reports_count or 0 for p in projects)
-    citizen_alerts_total = sum(p.citizen_alerts_count or 0 for p in projects)
 
     by_gov: Dict[str, Dict[str, Any]] = {
         lvl: {"level": lvl, "count": 0, "total_eur": 0.0, "flagged_count": 0, "flagged_eur": 0.0, "avg_risk": 0.0}
@@ -269,8 +243,6 @@ def get_overview(
         "avg_risk_score": round(sum(p.risk_score or 0 for p in projects) / len(projects), 1) if projects else 0.0,
         "total_kss_overcharge_eur": round(total_kss_overcharge_eur, 2),
         "kss_audited_projects_count": kss_audited_count,
-        "citizen_reports_total": citizen_reports_total,
-        "citizen_alerts_total": citizen_alerts_total,
         "by_governance_level": list(by_gov.values()),
         "by_risk_level": by_risk,
         "by_work_category": sorted(by_cat.values(), key=lambda x: x["total_eur"], reverse=True),
@@ -343,7 +315,6 @@ def list_projects(
     sanity_verdict: Optional[str] = None,
     flag_code: Optional[str] = None,
     has_kss: Optional[bool] = None,
-    has_citizen_reports: Optional[bool] = None,
     search: Optional[str] = None,
     sort_by: str = Query("risk_desc", pattern="^(risk_desc|value_desc|date_desc|overcharge_desc)$"),
     limit: int = Query(100, ge=1, le=300),
@@ -369,8 +340,6 @@ def list_projects(
         q = q.filter(PublicWorksProject.flags_json.contains(f'"{flag_code}"'))
     if has_kss:
         q = q.filter(PublicWorksProject.kss_items_count > 0)
-    if has_citizen_reports:
-        q = q.filter(PublicWorksProject.citizen_reports_count > 0)
     if search:
         term = f"%{search.strip()}%"
         q = q.filter(
@@ -527,67 +496,6 @@ def download_kss_csv_template() -> PlainTextResponse:
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="kss_template_bg.csv"'},
     )
-
-
-# ==========================================
-# Feature 2: Citizen Ground-Truth & Photos
-# ==========================================
-
-@app.get("/api/projects/{project_id}/reports", response_model=List[CitizenReportOut])
-def list_citizen_reports(project_id: int, db: Session = Depends(get_db)) -> List[CitizenReportOut]:
-    rows = (
-        db.query(CitizenFieldReport)
-        .filter(CitizenFieldReport.project_id == project_id)
-        .order_by(CitizenFieldReport.created_at.desc())
-        .all()
-    )
-    return [_serialize_report(r) for r in rows]
-
-
-@app.post("/api/projects/{project_id}/reports", response_model=CitizenReportOut)
-async def submit_citizen_report(
-    project_id: int,
-    verdict: str = Form(..., pattern="^(unbuilt_phantom|poor_quality|abandoned|verified_ok)$"),
-    note: str = Form(..., min_length=5),
-    author_name: Optional[str] = Form(None),
-    gps_lat: Optional[float] = Form(None),
-    gps_lon: Optional[float] = Form(None),
-    photo: Optional[UploadFile] = File(None),
-    db: Session = Depends(get_db),
-) -> CitizenReportOut:
-    proj = db.query(PublicWorksProject).filter(PublicWorksProject.id == project_id).first()
-    if not proj:
-        raise HTTPException(status_code=404, detail="Project not found")
-
-    photo_bytes = None
-    photo_name = None
-    if photo and photo.filename:
-        photo_bytes = await photo.read()
-        photo_name = photo.filename
-
-    rep = create_citizen_report(
-        db=db,
-        project=proj,
-        verdict=verdict,
-        note=note,
-        author_name=author_name,
-        gps_lat=gps_lat,
-        gps_lon=gps_lon,
-        photo_bytes=photo_bytes,
-        photo_filename=photo_name,
-    )
-    return _serialize_report(rep)
-
-
-@app.post("/api/reports/{report_id}/upvote", response_model=CitizenReportOut)
-def upvote_citizen_report(report_id: int, db: Session = Depends(get_db)) -> CitizenReportOut:
-    rep = db.query(CitizenFieldReport).filter(CitizenFieldReport.id == report_id).first()
-    if not rep:
-        raise HTTPException(status_code=404, detail="Report not found")
-    rep.upvotes = (rep.upvotes or 1) + 1
-    db.commit()
-    db.refresh(rep)
-    return _serialize_report(rep)
 
 
 # ==========================================

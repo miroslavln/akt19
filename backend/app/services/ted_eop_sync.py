@@ -148,10 +148,56 @@ async def sync_live_bulgarian_tenders(db: Session, limit: int = 40) -> Dict[str,
                 data = resp.json()
                 notices.extend(data.get("notices", []))
 
+    ins, upd = upsert_ted_notices(db, notices)
+    recompute_buyer_winner_concentration(db)
+    return {"inserted": ins, "updated": upd, "fetched": len(notices)}
+
+
+def fetch_ted_window(since_yyyymmdd: str, max_notices: int = 4000, page_size: int = 250) -> List[Dict[str, Any]]:
+    """
+    Fetch every Bulgarian public-works notice (CPV 45*) published on TED since a date, page by page.
+    Used by the static build so each weekly run is stateless and reproducible.
+    """
+    query = (
+        f"buyer-country = BGR AND classification-cpv = 45* AND publication-date >= {since_yyyymmdd} "
+        "SORT BY publication-date DESC"
+    )
+    notices: List[Dict[str, Any]] = []
+    page = 1
+    with httpx.Client(timeout=45.0) as client:
+        while len(notices) < max_notices:
+            body = {"query": query, "fields": TED_FIELDS, "limit": page_size, "page": page}
+            for attempt in range(3):
+                resp = client.post(
+                    TED_SEARCH_URL,
+                    json=body,
+                    headers={"Content-Type": "application/json", "Accept": "application/json"},
+                )
+                if resp.status_code == 200:
+                    break
+                if attempt == 2:
+                    resp.raise_for_status()
+            data = resp.json()
+            batch = data.get("notices", [])
+            notices.extend(batch)
+            total = data.get("totalNoticeCount") or 0
+            print(f"[ted] page {page}: +{len(batch)} (total available {total}, fetched {len(notices)})")
+            if not batch or len(notices) >= total:
+                break
+            page += 1
+    return notices[:max_notices]
+
+
+def upsert_ted_notices(db: Session, notices: List[Dict[str, Any]]) -> Tuple[int, int]:
+    """Normalise, classify, score and upsert a list of raw TED notices."""
+    inserted = 0
+    updated = 0
+    seen: set = set()
     for n in notices:
         pub_num = n.get("publication-number")
-        if not pub_num:
+        if not pub_num or pub_num in seen:
             continue
+        seen.add(pub_num)
         ext_id = f"TED-{pub_num}"
 
         raw_title_bg = _pick_lang_text(n.get("notice-title"), ("bul", "eng"))
@@ -193,8 +239,8 @@ async def sync_live_bulgarian_tenders(db: Session, limit: int = 40) -> Dict[str,
 
         if notice_type in ("award", "modification"):
             awarded_eur = tend_eur or tot_eur
-            if est_eur is None and tot_eur and tend_eur and tot_eur >= tend_eur:
-                est_eur = tot_eur
+            # Never derive the estimate from total-value: in award notices it is the awarded total,
+            # which would make every contract look like a 100% ceiling match.
         else:
             awarded_eur = None
             if est_eur is None:
@@ -269,5 +315,4 @@ async def sync_live_bulgarian_tenders(db: Session, limit: int = 40) -> Dict[str,
             updated += 1
 
     db.commit()
-    recompute_buyer_winner_concentration(db)
-    return {"inserted": inserted, "updated": updated, "fetched": len(notices)}
+    return inserted, updated

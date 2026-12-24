@@ -28,8 +28,6 @@ def ensure_sqlite_columns() -> None:
         ("kss_items_count", "INTEGER DEFAULT 0"),
         ("kss_flagged_items_count", "INTEGER DEFAULT 0"),
         ("kss_overcharge_eur", "FLOAT DEFAULT 0.0"),
-        ("citizen_reports_count", "INTEGER DEFAULT 0"),
-        ("citizen_alerts_count", "INTEGER DEFAULT 0"),
     ]
     with engine.begin() as conn:
         rows = conn.execute(text("PRAGMA table_info(public_works_projects)")).fetchall()

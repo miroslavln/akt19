@@ -73,10 +73,6 @@ class PublicWorksProject(Base):
     kss_flagged_items_count = Column(Integer, default=0)
     kss_overcharge_eur = Column(Float, default=0.0)
 
-    # Citizen Ground-Truth Verification Rollup
-    citizen_reports_count = Column(Integer, default=0)
-    citizen_alerts_count = Column(Integer, default=0)
-
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(
         DateTime,
@@ -108,20 +104,3 @@ class KssLineItem(Base):
     ratio_to_market_max = Column(Float, nullable=True)
     estimated_overcharge_eur = Column(Float, default=0.0)
     status = Column(String(32), default="unmatched")  # extreme_overprice | overpriced | within_market | unmatched
-
-
-class CitizenFieldReport(Base):
-    """Ground-truth citizen verification report with optional on-site photo and GPS pin."""
-
-    __tablename__ = "citizen_field_reports"
-
-    id = Column(Integer, primary_key=True, index=True)
-    project_id = Column(Integer, ForeignKey("public_works_projects.id"), index=True, nullable=False)
-    author_name = Column(String(128), default="Граждански наблюдател")
-    verdict = Column(String(32), index=True, nullable=False)  # unbuilt_phantom | poor_quality | abandoned | verified_ok
-    note = Column(Text, nullable=False)
-    photo_url = Column(String(512), nullable=True)
-    gps_lat = Column(Float, nullable=True)
-    gps_lon = Column(Float, nullable=True)
-    upvotes = Column(Integer, default=1)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

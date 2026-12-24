@@ -303,7 +303,10 @@ def evaluate_project_fraud_and_sanity(project: PublicWorksProject) -> None:
 
     # 4. Ceiling-Price Bid Match (98.5% - 100.05% of Estimated Budget)
     pct = metrics.get("price_to_estimate_pct")
-    if pct is not None and 98.5 <= pct <= 100.2:
+    # An exact 100.00% match with several bidders is almost always the buyer re-publishing the awarded value
+    # as the "estimate" in the award notice, not bid behaviour — skip it to avoid false positives.
+    exact_artifact = pct is not None and abs(pct - 100.0) < 0.01 and project.bids_count != 1
+    if pct is not None and 98.5 <= pct <= 100.2 and not exact_artifact:
         diff_eur = abs((project.estimated_value_eur or 0) - (project.awarded_value_eur or 0))
         is_single = project.bids_count == 1
         pts = 26 if is_single else 17
@@ -413,8 +416,8 @@ def evaluate_project_fraud_and_sanity(project: PublicWorksProject) -> None:
             ),
         })
 
-    # Preserve evidence-based flags maintained by other services (KSS audit, citizen reports, concentration)
-    preserved_codes = {"KSS_LINE_ITEM_OVERPRICE", "CITIZEN_GROUND_TRUTH_ALERT", "BUYER_WINNER_CONCENTRATION"}
+    # Preserve evidence-based flags maintained by other services (KSS audit, concentration)
+    preserved_codes = {"KSS_LINE_ITEM_OVERPRICE", "BUYER_WINNER_CONCENTRATION"}
     for existing in json.loads(project.flags_json or "[]"):
         if existing.get("code") in preserved_codes:
             flags.append(existing)

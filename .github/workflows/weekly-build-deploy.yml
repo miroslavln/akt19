@@ -1,0 +1,93 @@
+name: Weekly Build & Deploy (Static Site)
+
+on:
+  schedule:
+    # Every Monday at 05:00 UTC (07:00/08:00 Sofia time)
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      since_days:
+        description: "TED look-back window in days"
+        required: false
+        default: "365"
+      run_llm:
+        description: "Generate Gemini summaries for top flagged contracts (requires GEMINI_API_KEY secret)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install Python pipeline dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Fetch TED/CAIS EOP data and build static JSON
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          DAYS="${{ github.event.inputs.since_days || '365' }}"
+          LLM_FLAG=""
+          if [ "${{ github.event.inputs.run_llm }}" = "true" ] && [ -n "$GEMINI_API_KEY" ]; then
+            LLM_FLAG="--llm"
+          fi
+          python -m backend.build_static --since-days "$DAYS" $LLM_FLAG
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --legacy-peer-deps
+
+      - name: Build static Next.js export
+        working-directory: frontend
+        env:
+          # Set repository variable SITE_BASE_PATH="" when using a custom domain (e.g. akt19.bg);
+          # defaults to "/<repo-name>" for standard github.io project Pages.
+          NEXT_PUBLIC_BASE_PATH: ${{ vars.SITE_BASE_PATH != '' && vars.SITE_BASE_PATH || (vars.USE_CUSTOM_DOMAIN == 'true' && '' || format('/{0}', github.event.repository.name)) }}
+        run: npm run build
+
+      - name: Add .nojekyll for GitHub Pages
+        run: touch frontend/out/.nojekyll
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/out
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -43,19 +43,6 @@ class KssSummaryOut(BaseModel):
     items: List[KssLineItemOut]
 
 
-class CitizenReportOut(BaseModel):
-    id: int
-    project_id: int
-    author_name: str
-    verdict: str
-    note: str
-    photo_url: Optional[str] = None
-    gps_lat: Optional[float] = None
-    gps_lon: Optional[float] = None
-    upvotes: int
-    created_at: str
-
-
 class ProjectOut(BaseModel):
     id: int
     external_id: str
@@ -105,8 +92,6 @@ class ProjectOut(BaseModel):
     kss_items_count: int = 0
     kss_flagged_items_count: int = 0
     kss_overcharge_eur: float = 0.0
-    citizen_reports_count: int = 0
-    citizen_alerts_count: int = 0
 
 
 class ProjectListResponse(BaseModel):

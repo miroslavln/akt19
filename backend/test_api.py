@@ -62,21 +62,9 @@ def run_checks() -> None:
     assert r_detail_kss.status_code == 200
     assert r_detail_kss.json()["flagged_items_count"] >= 2
 
-    # 7. Feature 2: Citizen Ground-Truth reports & evidence photo serving check
-    r_cit = client.get("/api/projects?has_citizen_reports=true")
-    assert r_cit.status_code == 200
-    cit_projs = r_cit.json()["items"]
-    assert len(cit_projs) >= 4
-    rep_list = client.get(f"/api/projects/{cit_projs[0]['id']}/reports").json()
-    assert len(rep_list) >= 1
-    if rep_list[0].get("photo_url"):
-        r_img = client.get(rep_list[0]["photo_url"])
-        assert r_img.status_code == 200
-
     print(
-        f"ALL V2 CHECKS PASSED! Projects={ov['total_projects']}, "
-        f"KSS_Overcharge=EUR {ov['total_kss_overcharge_eur']:,.2f}, "
-        f"Citizen_Reports={ov['citizen_reports_total']} (Alerts={ov['citizen_alerts_total']})"
+        f"ALL API CHECKS PASSED! Projects={ov['total_projects']}, "
+        f"KSS_Overcharge=EUR {ov['total_kss_overcharge_eur']:,.2f}"
     )
 
 

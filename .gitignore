@@ -10,6 +10,9 @@ __pycache__/
 backend/data/uploads/*
 !backend/data/bg_oblasts_03m.geojson
 
+# Generated static data (built weekly by GitHub Actions / backend.build_static)
+frontend/public/data/
+
 # Node / Next.js Frontend
 frontend/node_modules/
 node_modules/

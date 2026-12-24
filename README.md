@@ -1,51 +1,42 @@
-# Акт 19 | Akt19.bg — Bulgarian Public Works & BoQ (`КСС`) Watchdog
+# Акт 19 | Akt19.bg — Bulgarian Public Works & BoQ (`КСС`) Monitor
 
-A full-stack civic monitoring, procurement fraud detection, Bill-of-Quantities (`КСС`) unit-price auditing, and citizen GPS ground-truth platform for **Bulgaria** — tracking public works allocations (`CPV 45*` — roads, streets, water/sewerage, schools, parks, energy grid) across **National**, **Provincial (28 Oblasts)**, and **Municipal** contracting authorities.
+A **zero-database, static** civic monitoring platform for **Bulgaria** that tracks public works procurement (`CPV 45*` — roads, streets, water/sewerage, schools, parks, energy grid) across **National**, **Provincial (28 Oblasts)**, and **Municipal** contracting authorities.
 
-## Key Capabilities
+## Architecture (Static + Weekly Refresh)
 
-1. **Live Bulgarian Public Works Ingestion (`CAIS EOP` + `OCDS JSON`)**
-   - Syncs live Bulgarian construction & public works notices, contract awards, and post-award modifications mirrored from **ЦАИС ЕОП (`app.eop.bg`)** to the official EU TED eForms v3 API (`buyer-country = BGR AND classification-cpv = 45*`), preserving direct links back to `https://app.eop.bg/today/...`.
-   - Includes a direct **CAIS EOP / AOP OCDS JSON** uploader (`POST /api/ingest/ocds`) for daily or archival Open Contracting Data Standard packages from `aop.bg` and `data.egov.bg`.
-
-2. **Official 28-Oblast Map of Bulgaria + Exact GPS Project Pins**
-   - Classifies every contracting authority into **Държавно / National** (Ministries, АПИ, НКЖИ, ЕСО), **Областно / Provincial** (Regional Administrations, ВиК operators, regional grid/road districts), and **Общинско / Municipal** (Municipalities & district mayors).
-   - Interactive **Eurostat GISCO (1:3M) 28-Oblast SVG Map of Bulgaria** (`BG311`–`BG425`) overlaid with **exact WGS84 GPS project pins**, KSS overcharge rings, and yellow citizen ground-truth alert beacons.
-
-3. **Civil-Works `КСС` (Bill of Quantities) Line-Item Price Auditor**
-   - Built-in **22-item Bulgarian Construction Price Catalog** (asphalt concrete, binder, crushed stone, road/garden concrete curbs, pavers, granite slabs, PEHD water mains, structural concrete, rebar steel, EPS insulation, PVC windows, LED lighting, park furniture).
-   - Parses uploaded **`.xlsx` (Excel)**, **`.pdf`**, **`.csv`**, and **`.json`** `КСС` files from `app.eop.bg` dossiers (`POST /api/projects/{id}/kss/upload`), calculates exact line-item excess spend (`Надценка`), and injects `KSS_LINE_ITEM_OVERPRICE` red flags into the contract's fraud score.
-
-4. **Citizen Ground-Truth, Satellite & On-Site Photo Verification**
-   - 1-click **Google Satellite**, **Google Street View**, and **OpenStreetMap** inspection at every project's GPS coordinates.
-   - Geotagged citizen field reports with on-site evidence photo uploads (`POST /api/projects/{id}/reports` — e.g. unbuilt/phantom works, crumbling asphalt, abandoned sites, or verified completions) that dynamically update map pins and project fraud risk scores.
-
-5. **Procurement Fraud Engine + Live LLM Deep Audit + ЗДОИ (FOIA) Generator**
-   - Detects single-bidder tenders (`1 оферта`), `98.5%–100%` ceiling-price clustering, direct negotiated awards without publication (`чл. 79 ЗОП`), compressed bid deadlines, post-award annexes (`чл. 116 ЗОП`), opaque unquantified physical scopes, and authority–contractor repeat concentration.
-   - Optional live **Gemini** or **OpenAI** forensic audit (`POST /api/projects/{id}/audit`) and 1-click Bulgarian **Заявление по ЗДОИ** generator.
+- **No hosted database, no runtime backend server.**
+- A weekly GitHub Action ([weekly-build-deploy.yml](.github/workflows/weekly-build-deploy.yml)) fetches the last 12 months of Bulgarian public works notices (`CPV 45*`) from **ЦАИС ЕОП** via the official EU TED eForms v3 API, runs the fraud and unit-cost scoring pipeline (`backend/build_static.py`) in an ephemeral SQLite build database, and exports plain JSON files into `frontend/public/data/`:
+  - `data/index.json` — columnar index (~335 KB gzipped for ~3,600 contracts) driving instant client-side filtering, search, KPIs, and the 28-Oblast map.
+  - `data/projects/<id>.json` — per-contract detail loaded on demand when opening a contract drawer.
+  - `data/kss-catalog.json` — 22-item Bulgarian civil-works reference price catalogue for in-browser `КСС` auditing.
+- **Fast First Screen**: Next.js static export (`output: "export"`) pre-renders the headline, KPIs, 28-Oblast map, and top 40 contracts directly into `index.html`, while preloading `data/index.json` in parallel for instant client-side filtering.
+- **100% Client-Side `КСС` (Bill of Quantities) Auditor**: Drop any `.xlsx` (Excel), `.csv`, or `.json` `КСС` file from `app.eop.bg` into a contract drawer to benchmark unit prices locally in your browser — nothing is uploaded.
+- **1-Click ЗДОИ (Bulgarian FOIA) Generator**: Generates ready-to-copy Bulgarian Access to Public Information requests pre-filled with the contract ID, CAIS EOP link, and triggered red-flag questions.
 
 ## Running Locally
 
-### Quick Start (PowerShell)
+### Build data + static export + serve on `http://localhost:3000`
 ```powershell
 .\start.ps1
 ```
+*(Pass `-SkipSync` if `frontend/public/data/` is already built and you only want to rebuild/serve the frontend.)*
 
-### Manual Start
-1. **Backend (FastAPI on `http://127.0.0.1:8000`)**:
+### Manual commands
+1. **Generate static data (last 365 days from TED/CAIS EOP)**:
    ```powershell
    python -m venv backend\.venv
    backend\.venv\Scripts\pip.exe install -r backend\requirements.txt
-   backend\.venv\Scripts\uvicorn.exe backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+   backend\.venv\Scripts\python.exe -m backend.build_static --since-days 365
    ```
-2. **Frontend (Next.js on `http://localhost:3000`)**:
+   *(Optional curated inputs: drop extra OCDS packages into `content/ocds/*.json` or real `КСС` files into `content/kss/<external_id>.xlsx` before building.)*
+2. **Build & serve static frontend**:
    ```powershell
    cd frontend
    npm install --legacy-peer-deps
-   npm run dev
+   npm run build
+   python -m http.server 3000 --directory out
    ```
 
-### Running Tests
-```powershell
-backend\.venv\Scripts\python.exe -m backend.test_api
-```
+## Deploying (Free Static Hosting)
+- **GitHub Pages**: Enable *Settings → Pages → Source: GitHub Actions*. The included workflow builds fresh data every Monday at `05:00 UTC` and deploys `frontend/out` automatically. (If you attach a custom domain like `akt19.bg`, set repository variable `USE_CUSTOM_DOMAIN=true` so paths resolve from `/`.)
+- **Cloudflare Pages / Netlify / Vercel**: Point the build command at `python -m backend.build_static && cd frontend && npm ci --legacy-peer-deps && npm run build` and publish `frontend/out`.

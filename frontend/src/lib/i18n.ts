@@ -8,6 +8,10 @@ export function formatMoney(eur: number | null | undefined, currency: CurrencyMo
   const symbol = currency === "BGN" ? "лв." : "€";
 
   if (compact) {
+    if (val >= 1_000_000_000) {
+      const b = (val / 1_000_000_000).toFixed(2);
+      return currency === "BGN" ? `${b} млрд. лв.` : `€${b}B`;
+    }
     if (val >= 1_000_000) {
       const m = (val / 1_000_000).toFixed(2);
       return currency === "BGN" ? `${m} млн. лв.` : `€${m}M`;
@@ -36,6 +40,12 @@ export function moneyParts(
   if (eur == null || Number.isNaN(eur)) return { value: "—", unit: "" };
   const val = currency === "BGN" ? eur * BGN_PER_EUR : eur;
   const cur = currency === "BGN" ? (lang === "bg" ? "лв." : "BGN") : "€";
+  if (val >= 1_000_000_000) {
+    return {
+      value: (val / 1_000_000_000).toFixed(2).replace(".", lang === "bg" ? "," : "."),
+      unit: lang === "bg" ? `млрд. ${cur}` : `B ${cur}`,
+    };
+  }
   if (val >= 1_000_000) {
     return {
       value: (val / 1_000_000).toFixed(1).replace(".", lang === "bg" ? "," : "."),
@@ -67,11 +77,11 @@ export const LABELS = {
     headlineA: "публични средства за строителство са под наблюдение.",
     headlineB: "от тях носят поне един сигнал за риск.",
     methodology:
-      "Поръчките се извличат от ЦАИС ЕОП и се оценяват по индикатори за конкуренция, процедура, единични цени по КСС и проверки на място от граждани. Резултатът е индекс на риска от 0 до 100 — сигнал за проверка, не доказателство за нарушение.",
+      "Поръчките се извличат всяка седмица от ЦАИС ЕОП (чрез TED) и се оценяват по индикатори за конкуренция, процедура и единични цени. Резултатът е индекс на риска от 0 до 100 — сигнал за проверка, не доказателство за нарушение.",
     totalMonitored: "Наблюдаван ресурс",
     flaggedSpend: "Под висок риск",
     kssOverchargeCard: "Надценка по КСС",
-    citizenGroundTruthCard: "Проверки на място",
+    criticalCount: "Критичен риск",
     singleBidderRate: "С един кандидат",
     avgRiskScore: "Среден индекс",
     projectsWord: "поръчки",
@@ -84,7 +94,6 @@ export const LABELS = {
     provincialLong: "Областно ниво",
     municipalLong: "Общинско ниво",
     lensKss: "С одит по КСС",
-    lensCitizen: "С проверка на място",
     resetFilters: "Изчисти филтрите",
     mapTitle: "География на риска",
     mapSubtitle: "28 области (NUTS-3) и точни местоположения на обектите",
@@ -131,7 +140,7 @@ export const LABELS = {
     colProject: "Поръчка",
     colValue: "Стойност",
     colEvidence: "Доказателства",
-    sources: "Източници: ЦАИС ЕОП (app.eop.bg) чрез TED eForms · Eurostat GISCO NUTS-3 · Граждански сигнали",
+    sources: "Източници: ЦАИС ЕОП (app.eop.bg) чрез TED eForms · Eurostat GISCO NUTS-3",
   },
   en: {
     appTitle: "Akt 19",
@@ -141,11 +150,11 @@ export const LABELS = {
     headlineA: "of public construction spending is being monitored.",
     headlineB: "of it carries at least one risk signal.",
     methodology:
-      "Contracts are pulled from CAIS EOP and scored on indicators for competition, procedure, Bill-of-Quantities (КСС) unit prices and citizen site checks. The result is a 0–100 risk index — a prompt for scrutiny, not proof of wrongdoing.",
+      "Contracts are pulled weekly from CAIS EOP (via TED) and scored on indicators for competition, procedure and unit prices. The result is a 0–100 risk index — a prompt for scrutiny, not proof of wrongdoing.",
     totalMonitored: "Monitored spend",
     flaggedSpend: "High-risk spend",
     kssOverchargeCard: "BoQ overcharge",
-    citizenGroundTruthCard: "Site checks",
+    criticalCount: "Critical risk",
     singleBidderRate: "Single-bidder",
     avgRiskScore: "Average index",
     projectsWord: "contracts",
@@ -158,7 +167,6 @@ export const LABELS = {
     provincialLong: "Provincial level",
     municipalLong: "Municipal level",
     lensKss: "BoQ audited",
-    lensCitizen: "Site-checked",
     resetFilters: "Clear filters",
     mapTitle: "Geography of risk",
     mapSubtitle: "28 provinces (NUTS-3) and exact project locations",
@@ -205,7 +213,7 @@ export const LABELS = {
     colProject: "Contract",
     colValue: "Value",
     colEvidence: "Evidence",
-    sources: "Sources: CAIS EOP (app.eop.bg) via TED eForms · Eurostat GISCO NUTS-3 · Citizen reports",
+    sources: "Sources: CAIS EOP (app.eop.bg) via TED eForms · Eurostat GISCO NUTS-3",
   },
 } as const;
 
