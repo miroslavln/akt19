@@ -146,8 +146,8 @@ export default function DashboardPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-rose-600 flex items-center justify-center font-black text-white text-sm shadow-lg">
-              BG
+            <div className="px-2.5 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-rose-600 flex items-center justify-center font-black text-white text-sm shadow-lg tracking-tight">
+              АКТ 19
             </div>
             <div>
               <h1 className="text-lg font-bold text-white tracking-tight">

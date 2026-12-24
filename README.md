@@ -1,4 +1,4 @@
-# БГ Обществен Страж | BG Public Works Watch
+# Акт 19 | Akt19.bg — Bulgarian Public Works & BoQ (`КСС`) Watchdog
 
 A full-stack civic monitoring, procurement fraud detection, Bill-of-Quantities (`КСС`) unit-price auditing, and citizen GPS ground-truth platform for **Bulgaria** — tracking public works allocations (`CPV 45*` — roads, streets, water/sewerage, schools, parks, energy grid) across **National**, **Provincial (28 Oblasts)**, and **Municipal** contracting authorities.
 

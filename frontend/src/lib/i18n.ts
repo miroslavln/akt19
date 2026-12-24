@@ -27,8 +27,8 @@ export function formatMoney(eur: number | null | undefined, currency: CurrencyMo
 
 export const LABELS = {
   bg: {
-    appTitle: "БГ Обществен Страж",
-    appSubtitle: "Мониторинг на обществените поръчки, КСС одит на строителни цени и граждански GPS контрол на място",
+    appTitle: "Акт 19",
+    appSubtitle: "Мониторинг на обществените поръчки за СМР, КСС одит на цените и граждански GPS контрол (akt19.bg)",
     syncBtn: "Данни / Синхронизация",
     totalMonitored: "Общ наблюдаван ресурс",
     flaggedSpend: "Средства под висок риск",
@@ -82,8 +82,8 @@ export const LABELS = {
     inspectBtn: "КСС & Одит",
   },
   en: {
-    appTitle: "BG Public Works Watch",
-    appSubtitle: "Bulgarian Public Works Tracker · Bill-of-Quantities (КСС) Price Auditor · Citizen GPS Photo Verification",
+    appTitle: "Akt 19",
+    appSubtitle: "Bulgarian Public Works Tracker · Bill-of-Quantities (КСС) Price Auditor · Citizen GPS Verification (akt19.bg)",
     syncBtn: "Live Sync / OCDS Import",
     totalMonitored: "Total Monitored Allocation",
     flaggedSpend: "High-Risk Flagged Spend",
