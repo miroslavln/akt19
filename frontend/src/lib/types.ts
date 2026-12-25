@@ -382,6 +382,20 @@ export interface ForensicsData {
   capacity_anomalies: CapacityAnomalyLead[];
   direct_awards: DirectAwardLead[];
   annex_clusters: AnnexClusterLead[];
+  price_distribution?: {
+    bins: string[];
+    single: number[];
+    multi: number[];
+    single_n: number;
+    multi_n: number;
+    single_near_ceiling_pct: number;
+    multi_near_ceiling_pct: number;
+    single_avg_discount_pct: number;
+    multi_avg_discount_pct: number;
+    excluded_exact_100: number;
+  };
+  /** [buyer, level, awards, total_eur, top_share_pct, top_firm, top_firm_awards, single_bid_awards] */
+  authority_scatter?: [string, string, number, number, number, string, number, number][];
 }
 
 export interface DataIndex {

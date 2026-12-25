@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { SectionHead } from "@/components/ui";
+import { CaptureScatter, PriceCeilingChart } from "@/components/ForensicCharts";
 import { formatMoney, formatNumber, getGovernanceLabel } from "@/lib/i18n";
 import { C, riskTextColor, RISK_SCALE } from "@/lib/palette";
 import { ForensicsData, Lang } from "@/lib/types";
@@ -238,6 +239,9 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
          ══════════════════════════════════════════════════════════════════ */}
       {tab === "captured" && (
         <div>
+          {forensics.authority_scatter && forensics.authority_scatter.length > 0 && (
+            <CaptureScatter rows={forensics.authority_scatter} lang={lang} onPick={onFilterSearch} />
+          )}
           <div className="divide-y divide-rule border-y border-rule">
             {forensics.captured_authorities.map((item, idx) => (
               <div key={item.buyer_name} className="py-5 grid grid-cols-12 gap-x-8 gap-y-3 items-start">
@@ -545,6 +549,7 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
          ══════════════════════════════════════════════════════════════════ */}
       {tab === "snipers" && (
         <div>
+          {forensics.price_distribution && <PriceCeilingChart data={forensics.price_distribution} lang={lang} />}
           <div className="overflow-x-auto">
             <table className="w-full text-[12.5px] min-w-[780px]">
               <thead>

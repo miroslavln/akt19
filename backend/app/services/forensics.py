@@ -1127,6 +1127,73 @@ def build_forensics_report(db: Session, registry: Optional[Dict[str, Dict[str, A
                 })
 
     capacity_sorted = sorted(capacity_anomalies, key=lambda x: x["value_eur"], reverse=True)
+
+    # ── 5. Chart data: price-to-budget distribution (single vs competitive) ──
+    edges = list(range(85, 100))  # bins: <85, 85..98 (1% wide), 99–100
+    dist = {"single": [0] * (len(edges) + 1), "multi": [0] * (len(edges) + 1)}
+    pcts: Dict[str, List[float]] = {"single": [], "multi": []}
+    excluded_exact = 0
+    for p in projects:
+        if p.notice_type != "award" or not p.bids_count or p.bids_count < 1:
+            continue
+        est = p.estimated_value_eur or 0.0
+        awd = p.awarded_value_eur or 0.0
+        if est <= 0 or awd <= 0 or est > 2_000_000_000:
+            continue
+        pct = awd / est * 100.0
+        if abs(pct - 100.0) < 0.01:
+            excluded_exact += 1  # buyer re-published the awarded value as the estimate
+            continue
+        if pct < 40.0 or pct > 100.0:
+            continue
+        grp = "single" if p.bids_count == 1 else "multi"
+        pcts[grp].append(pct)
+        idx = 0 if pct < 85 else min(len(edges), int(pct) - 85 + 1)
+        dist[grp][idx] += 1
+
+    def _near(xs: List[float]) -> float:
+        return round(sum(1 for x in xs if x >= 99.0) / len(xs) * 100.0, 1) if xs else 0.0
+
+    def _disc(xs: List[float]) -> float:
+        return round(100.0 - sum(xs) / len(xs), 2) if xs else 0.0
+
+    price_distribution = {
+        "bins": ["<85"] + [str(e) for e in edges],
+        "single": dist["single"],
+        "multi": dist["multi"],
+        "single_n": len(pcts["single"]),
+        "multi_n": len(pcts["multi"]),
+        "single_near_ceiling_pct": _near(pcts["single"]),
+        "multi_near_ceiling_pct": _near(pcts["multi"]),
+        "single_avg_discount_pct": _disc(pcts["single"]),
+        "multi_avg_discount_pct": _disc(pcts["multi"]),
+        "excluded_exact_100": excluded_exact,
+    }
+
+    # ── 6. Chart data: authority concentration scatter ──
+    top_firm_by_buyer: Dict[str, Dict[str, Any]] = {}
+    for (bname, _), af in authority_firm.items():
+        cur = top_firm_by_buyer.get(bname)
+        if not cur or af["eur"] > cur["eur"]:
+            top_firm_by_buyer[bname] = af
+    authority_scatter = []
+    for bname, at in authority_tot.items():
+        if at["total_awards"] < 3 or at["total_eur"] < 500_000:
+            continue
+        af = top_firm_by_buyer.get(bname)
+        if not af:
+            continue
+        authority_scatter.append([
+            bname,
+            at["governance_level"],
+            at["total_awards"],
+            round(at["total_eur"]),
+            round(min(100.0, af["eur"] / at["total_eur"] * 100.0), 1),
+            af["firm_name"],
+            af["awards"],
+            at["single_bid_awards"],
+        ])
+    authority_scatter.sort(key=lambda r: r[3], reverse=True)
     direct_sorted = sorted(direct_awards, key=lambda x: x["value_eur"], reverse=True)
     annex_sorted_raw = sorted(
         [a for a in annex_groups.values() if a["annex_count"] >= 2 or a["max_contract_eur"] >= 5_000_000],
@@ -1170,4 +1237,6 @@ def build_forensics_report(db: Session, registry: Optional[Dict[str, Dict[str, A
         "capacity_anomalies": capacity_sorted[:18],
         "direct_awards": direct_sorted[:15],
         "annex_clusters": annex_clusters,
+        "price_distribution": price_distribution,
+        "authority_scatter": authority_scatter,
     }
