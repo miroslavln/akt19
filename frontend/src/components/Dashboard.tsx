@@ -65,16 +65,17 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
 
   const t = LABELS[lang];
 
+  const initialVer = initial?.generated_at;
   useEffect(() => {
     let alive = true;
-    loadIndex()
+    loadIndex(initialVer)
       .then((d) => alive && setIndex(d))
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : "Failed to load data"));
-    loadChronology().then((c) => alive && setChronology(c));
+    loadChronology(initialVer).then((c) => alive && setChronology(c));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [initialVer]);
 
   // ── Derived data (everything is computed in the browser from one static file) ──
   const all = index?.projects ?? null;

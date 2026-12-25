@@ -13,18 +13,18 @@ import {
 
 /** Set NEXT_PUBLIC_BASE_PATH when hosting under a sub-path (e.g. GitHub Pages "/akt19"). */
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+export const DATA_VERSION = "2";
 export const dataUrl = (p: string) => `${BASE_PATH}/data/${p}`;
 
-export async function loadIndex(): Promise<DataIndex> {
-  // Same URL and mode as the <link rel="preload"> the page emits, so the browser reuses that response.
-  const r = await fetch(dataUrl("index.json"));
+export async function loadIndex(version = DATA_VERSION): Promise<DataIndex> {
+  const r = await fetch(`${dataUrl("index.json")}?v=${encodeURIComponent(version)}`, { cache: "no-cache" });
   if (!r.ok) throw new Error(`Could not load data/index.json (${r.status})`);
   return hydrateIndex(await r.json());
 }
 
-export async function loadChronology(): Promise<ChronologyData | null> {
+export async function loadChronology(version = DATA_VERSION): Promise<ChronologyData | null> {
   try {
-    const r = await fetch(dataUrl("chronology.json"));
+    const r = await fetch(`${dataUrl("chronology.json")}?v=${encodeURIComponent(version)}`, { cache: "no-cache" });
     if (!r.ok) return null;
     return r.json();
   } catch {
