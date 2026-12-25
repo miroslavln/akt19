@@ -64,7 +64,6 @@ def safe_id(external_id: str) -> str:
 ROW_COLUMNS = [
     "external_id",
     "title_bg",
-    "title_en",
     "governance_level",
     "oblast_code",
     "municipality",
@@ -79,7 +78,6 @@ ROW_COLUMNS = [
     "bids_count",
     "publication_date",
     "risk_score",
-    "risk_level",
     "sanity_verdict",
     "flags",
     "kss_items_count",
@@ -93,36 +91,64 @@ def short_title(t: str) -> str:
     return t.split("(")[0].split(":")[0].strip()
 
 
-def compact_row(p: PublicWorksProject, flag_titles: dict, official_id: str | None) -> list:
-    """Columnar row (see ROW_COLUMNS). Flags are [code, severity, points]; titles live in a shared lookup."""
+def _trim(s: str, limit: int = 130) -> str:
+    s = " ".join(s.split())
+    return s if len(s) <= limit else s[: limit - 1].rstrip() + "…"
+
+
+class _StrPool:
+    """Deduplicates repeated strings into compact integer indices."""
+
+    def __init__(self) -> None:
+        self.items: list[str] = []
+        self._map: dict[str, int] = {}
+
+    def intern(self, val: str | None) -> int | None:
+        if not val:
+            return None
+        idx = self._map.get(val)
+        if idx is None:
+            idx = len(self.items)
+            self._map[val] = idx
+            self.items.append(val)
+        return idx
+
+
+def compact_row(p: PublicWorksProject, pools: dict[str, _StrPool], flag_meta: list, flag_idx: dict[str, int], official_id: str | None) -> list:
+    """Compact dictionary-encoded columnar row (keeps index.json well under 1 MB raw)."""
     flags = json.loads(p.flags_json or "[]")
+    f_ids = []
     for f in flags:
-        flag_titles.setdefault(f["code"], {"bg": short_title(f["title_bg"]), "en": short_title(f["title_en"])})
+        key = f"{f['code']}|{f['severity']}"
+        fi = flag_idx.get(key)
+        if fi is None:
+            fi = len(flag_meta)
+            flag_idx[key] = fi
+            flag_meta.append([f["code"], f["severity"], short_title(f["title_bg"]), short_title(f["title_en"])])
+        f_ids.append(fi)
     return [
         p.external_id,
-        p.title_bg,
-        p.title_en if p.title_en and p.title_en != p.title_bg else None,
-        p.governance_level,
-        p.oblast_code,
-        p.municipality,
-        round(p.latitude, 4) if p.latitude is not None else None,
-        round(p.longitude, 4) if p.longitude is not None else None,
-        p.buyer_name,
-        p.winner_name,
-        p.work_category,
-        p.notice_type,
-        p.procedure_type,
+        _trim(p.title_bg, 130),
+        pools["gov"].intern(p.governance_level),
+        pools["oblast"].intern(p.oblast_code),
+        pools["muni"].intern(p.municipality),
+        round(p.latitude, 3) if p.latitude is not None else None,
+        round(p.longitude, 3) if p.longitude is not None else None,
+        pools["buyer"].intern(p.buyer_name),
+        pools["winner"].intern(p.winner_name),
+        pools["cat"].intern(p.work_category),
+        pools["ntype"].intern(p.notice_type),
+        pools["proc"].intern(p.procedure_type),
         round(p.effective_value_eur or 0.0),
         p.bids_count,
         p.publication_date,
         p.risk_score or 0,
-        p.risk_level or "low",
-        p.sanity_verdict or "reasonable",
-        [[f["code"], f["severity"], f["points"]] for f in flags],
+        pools["verdict"].intern(p.sanity_verdict or "reasonable"),
+        f_ids,
         p.kss_items_count or 0,
         p.kss_flagged_items_count or 0,
         round(p.kss_overcharge_eur or 0.0),
-        official_id,
+        pools["off"].intern(official_id),
     ]
 
 
@@ -212,7 +238,9 @@ def main() -> int:
     (out / "projects").mkdir(parents=True, exist_ok=True)
 
     projects = db.query(PublicWorksProject).order_by(PublicWorksProject.risk_score.desc()).all()
-    flag_titles: dict = {}
+    pools = {k: _StrPool() for k in ("gov", "oblast", "muni", "buyer", "winner", "cat", "ntype", "proc", "verdict", "off")}
+    flag_meta: list = []
+    flag_idx: dict[str, int] = {}
     catalog = all_officials_catalog()
     used_officials: dict = {}
     rows = []
@@ -222,7 +250,7 @@ def main() -> int:
         off_id = off["id"] if off else None
         if off_id and off_id in catalog:
             used_officials[off_id] = catalog[off_id]
-        rows.append(compact_row(p, flag_titles, off_id))
+        rows.append(compact_row(p, pools, flag_meta, flag_idx, off_id))
         proj_dict = json.loads(_serialize_project(p).model_dump_json())
         if off:
             proj_dict["official"] = off
@@ -237,7 +265,8 @@ def main() -> int:
         "demo": bool(args.demo),
         "window": {"since": since, "ted_notices": fetched},
         "oblasts": [{"code": c, "bg": n["bg"], "en": n["en"]} for c, n in OBLASTS.items()],
-        "flag_titles": flag_titles,
+        "flag_meta": flag_meta,
+        "pools": {k: v.items for k, v in pools.items()},
         "officials": used_officials,
         "columns": ROW_COLUMNS,
         "rows": rows,

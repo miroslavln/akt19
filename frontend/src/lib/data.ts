@@ -38,7 +38,8 @@ export interface RawIndex {
   demo: boolean;
   window: DataIndex["window"];
   oblasts: DataIndex["oblasts"];
-  flag_titles: Record<string, { bg: string; en: string }>;
+  flag_meta?: [string, RedFlag["severity"], string, string][];
+  pools?: Record<string, string[]>;
   officials?: Record<string, Official>;
   columns: string[];
   rows: unknown[][];
@@ -46,34 +47,52 @@ export interface RawIndex {
 
 const safeId = (s: string) => s.replace(/[^A-Za-z0-9._-]/g, "_");
 
+function riskLevelFromScore(score: number): ProjectRow["risk_level"] {
+  if (score >= 65) return "critical";
+  if (score >= 40) return "high";
+  if (score >= 20) return "medium";
+  return "low";
+}
+
 export function hydrateIndex(raw: RawIndex): DataIndex {
   const col = Object.fromEntries(raw.columns.map((c, i) => [c, i])) as Record<string, number>;
   const oblastName = Object.fromEntries(raw.oblasts.map((o) => [o.code, o]));
+  const pools = raw.pools || {};
+  const flagMeta = raw.flag_meta || [];
+
+  const unpool = (poolName: string, val: unknown): string | null => {
+    if (val == null) return null;
+    if (typeof val === "number") return pools[poolName]?.[val] ?? null;
+    return String(val);
+  };
+
   const projects: ProjectRow[] = raw.rows.map((r) => {
     const get = <T,>(k: string) => r[col[k]] as T;
     const titleBg = get<string>("title_bg");
-    const titleEn = get<string | null>("title_en") || titleBg;
-    const code = get<string>("oblast_code");
+    const code = unpool("oblast", get("oblast_code")) || "BG411";
     const ob = oblastName[code] || { bg: code, en: code };
     const externalId = get<string>("external_id");
-    const flags = (get<[string, RedFlag["severity"], number][]>("flags") || []).map(([c, s, pts]) => ({
-      code: c,
-      severity: s,
-      points: pts,
-      title_bg: raw.flag_titles[c]?.bg || c,
-      title_en: raw.flag_titles[c]?.en || c,
-    }));
-    const buyer = get<string>("buyer_name");
-    const winner = get<string | null>("winner_name");
-    const muni = get<string | null>("municipality");
-    const officialId = col.official_id != null ? get<string | null>("official_id") : null;
-    const officialName = officialId && raw.officials?.[officialId] ? `${raw.officials[officialId].name_bg} ${raw.officials[officialId].name_en}` : "";
+    const score = get<number>("risk_score") || 0;
+
+    const rawFlags = (get<number[]>("flags") || []) as number[];
+    const flags: RedFlag[] = rawFlags
+      .map((fi) => flagMeta[fi])
+      .filter(Boolean)
+      .map(([c, s, tBg, tEn]) => ({ code: c, severity: s, points: 0, title_bg: tBg, title_en: tEn }));
+
+    const buyer = unpool("buyer", get("buyer_name")) || "";
+    const winner = unpool("winner", get("winner_name"));
+    const muni = unpool("muni", get("municipality"));
+    const officialId = col.official_id != null ? unpool("off", get("official_id")) : null;
+    const officialName =
+      officialId && raw.officials?.[officialId] ? `${raw.officials[officialId].name_bg} ${raw.officials[officialId].name_en}` : "";
+
     return {
       external_id: externalId,
       file: safeId(externalId),
       title_bg: titleBg,
-      title_en: titleEn,
-      governance_level: get("governance_level"),
+      title_en: titleBg,
+      governance_level: (unpool("gov", get("governance_level")) || "municipal") as ProjectRow["governance_level"],
       oblast_code: code,
       oblast_name_bg: ob.bg,
       oblast_name_en: ob.en,
@@ -82,21 +101,21 @@ export function hydrateIndex(raw: RawIndex): DataIndex {
       longitude: get("longitude"),
       buyer_name: buyer,
       winner_name: winner,
-      work_category: get("work_category"),
-      notice_type: get("notice_type"),
-      procedure_type: get("procedure_type"),
+      work_category: unpool("cat", get("work_category")) || "other_construction",
+      notice_type: unpool("ntype", get("notice_type")) || "award",
+      procedure_type: unpool("proc", get("procedure_type")) || "open",
       effective_value_eur: get<number>("effective_value_eur") || 0,
       bids_count: get("bids_count"),
       publication_date: get("publication_date"),
-      risk_score: get<number>("risk_score") || 0,
-      risk_level: get("risk_level"),
-      sanity_verdict: get("sanity_verdict"),
+      risk_score: score,
+      risk_level: riskLevelFromScore(score),
+      sanity_verdict: unpool("verdict", get("sanity_verdict")) || "reasonable",
       flags,
       kss_items_count: get<number>("kss_items_count") || 0,
       kss_flagged_items_count: get<number>("kss_flagged_items_count") || 0,
       kss_overcharge_eur: get<number>("kss_overcharge_eur") || 0,
       official_id: officialId,
-      q: [titleBg, titleEn !== titleBg ? titleEn : "", buyer, winner, muni, officialName].filter(Boolean).join(" ").toLowerCase(),
+      q: [titleBg, buyer, winner, muni, officialName].filter(Boolean).join(" ").toLowerCase(),
     };
   });
   return {
