@@ -68,9 +68,8 @@ jobs:
       - name: Build static Next.js export
         working-directory: frontend
         env:
-          # Set repository variable SITE_BASE_PATH="" when using a custom domain (e.g. akt19.bg);
-          # defaults to "/<repo-name>" for standard github.io project Pages.
-          NEXT_PUBLIC_BASE_PATH: ${{ vars.SITE_BASE_PATH != '' && vars.SITE_BASE_PATH || (vars.USE_CUSTOM_DOMAIN == 'true' && '' || format('/{0}', github.event.repository.name)) }}
+          # Custom root domain (akt19.com) is served from "/"
+          NEXT_PUBLIC_BASE_PATH: ${{ vars.SITE_BASE_PATH || '' }}
         run: npm run build
 
       - name: Add .nojekyll for GitHub Pages
