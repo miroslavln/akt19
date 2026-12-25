@@ -502,18 +502,10 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
           lang={lang}
         />
 
-        {/* ─────────────── Automated Forensic Investigations ─────────────── */}
-        <ForensicInvestigations
-          forensics={forensics}
-          lang={lang}
-          onOpenContractId={openContractById}
-          onFilterSearch={filterAndScrollToRegister}
-        />
-
         {/* ─────────────── Authorities ─────────────── */}
         {overview && overview.top_flagged_authorities.length > 0 && (
           <section className="py-12 border-b border-rule">
-            <SectionHead eyebrow={`06 — ${lang === "bg" ? "Възложители" : "Authorities"}`} title={t.topAuthoritiesTitle} />
+            <SectionHead eyebrow={`05 — ${lang === "bg" ? "Възложители" : "Authorities"}`} title={t.topAuthoritiesTitle} />
             <div className="overflow-x-auto">
               <table className="w-full text-[12.5px] min-w-[720px]">
                 <thead>
@@ -560,6 +552,14 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
             </div>
           </section>
         )}
+
+        {/* ─────────────── Automated Forensic Investigations ─────────────── */}
+        <ForensicInvestigations
+          forensics={forensics}
+          lang={lang}
+          onOpenContractId={openContractById}
+          onFilterSearch={filterAndScrollToRegister}
+        />
 
         {/* ─────────────── Contract register ─────────────── */}
         <section id="register" className="py-12 scroll-mt-16">

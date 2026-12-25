@@ -120,7 +120,7 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
   return (
     <section id="forensics" className="py-12 border-b border-rule scroll-mt-16">
       <SectionHead
-        eyebrow={`05 — ${bg ? "Разследвания · Форензик одит" : "Forensic leads · Structural audit"}`}
+        eyebrow={`06 — ${bg ? "Разследвания · Форензик одит" : "Forensic leads · Structural audit"}`}
         title={
           bg
             ? "Скрити мрежи от ДЗЗД, завладени бюджети и профил в Търговския регистър"
