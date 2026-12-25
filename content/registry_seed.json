@@ -1,0 +1,2606 @@
+{
+  "131070485": {
+    "uic": "131070485",
+    "source": "commercial_register",
+    "name": "КАРО ТРЕЙДИНГ",
+    "legal_form": "ООД",
+    "deed_status": 2,
+    "founded_date": "2003-01-01",
+    "founded_year": 2003,
+    "capital_eur": 255645.94,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 4221 · Клас по НКИД: СТРОИТЕЛСТВО НА ПРЕНОСНИ И РАЗПРЕДЕЛИТЕРНИ ТРЪБОПРОВОДИ",
+    "managers": [
+      "КРАСИМИР ДИМИТРОВ КАРАИВАНОВ"
+    ],
+    "owners": [
+      "КРАСИМИР ДИМИТРОВ КАРАИВАНОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "204257528": {
+    "uic": "204257528",
+    "source": "commercial_register",
+    "name": "ДЖИ ПИ ГРУП",
+    "legal_form": "ЕАД",
+    "deed_status": 1,
+    "founded_date": "2016-09-26",
+    "founded_year": 2016,
+    "capital_eur": 3067740.0,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "ГЕРГО ТОШЕВ ГЕРГОВ",
+      "Дата на изтичане на мандата: 03.10.2029 г. ВЛАДИМИР СПАСОВ ЛОЗАНОВ"
+    ],
+    "owners": [
+      "ВЛАДИМИР СПАСОВ ЛОЗАНОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "205502440": {
+    "uic": "205502440",
+    "source": "commercial_register",
+    "name": "АТИУМ",
+    "legal_form": "ООД",
+    "deed_status": 1,
+    "founded_date": "2019-02-04",
+    "founded_year": 2019,
+    "capital_eur": 50005.0,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "КОНСТАНТИН ГЕОРГИЕВ ГЕОРГИЕВ"
+    ],
+    "owners": [
+      "КОНСТАНТИН ГЕОРГИЕВ ГЕОРГИЕВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "200441000": {
+    "uic": "200441000",
+    "source": "commercial_register",
+    "name": "МАКС ПРИНТ БГ",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2008-10-24",
+    "founded_year": 2008,
+    "capital_eur": 2556.5,
+    "seat_city": "гр. Варна",
+    "nace_bg": null,
+    "managers": [
+      "КРАСЕН ДЕМИРЕВ ГЕОРГИЕВ"
+    ],
+    "owners": [
+      "КРАСЕН ДЕМИРЕВ ГЕОРГИЕВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": false
+  },
+  "116014376": {
+    "uic": "116014376",
+    "source": "commercial_register",
+    "name": "ПЪТНО СТРОИТЕЛСТВО",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "1997-01-01",
+    "founded_year": 1997,
+    "capital_eur": 271371.0,
+    "seat_city": "гр. Разград",
+    "nace_bg": null,
+    "managers": [
+      "КРАСИМИР ДЯНКОВ УЗУНОВ",
+      "КРАСИМИР ДЯНКОВ УЗУНОВБОРЯНА АЛЕКСАНДРОВА РУСЕВАРАДОСТИН МАРКОВ ВЪЛЧЕВ"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "103029862": {
+    "uic": "103029862",
+    "source": "commercial_register",
+    "name": "ХИДРОСТРОЙ",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "1996-01-01",
+    "founded_year": 1996,
+    "capital_eur": 9212262.4,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 4523 · Клас по НКИД: СТРОИТЕЛСТВО НА ПЪТИЩА, САМОЛЕТНИ ПИСТИ И СПОРТНИ ТЕРЕНИ",
+    "managers": [
+      "НИКОЛАЙ КУПЕНОВ ПАШОВ",
+      "Живко Илиев Недев",
+      "ВЕЛИКО ДИМИТРОВ ЖЕЛЕВ",
+      "ИВАН ДИМИТРОВ ЖЕЛЕВ"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "207186755": {
+    "uic": "207186755",
+    "source": "commercial_register",
+    "name": "ГБС Енерджи Сълюшънс",
+    "legal_form": "ЕАД",
+    "deed_status": 1,
+    "founded_date": "2022-12-07",
+    "founded_year": 2022,
+    "capital_eur": 766950.0,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "КОНСТАНТИН ХРИСТОВ КИСЕВ",
+      "ИЛИЯ ХРИСТОВ КАРАБАДЖАКОВ",
+      "ЗАРА АЛЕКСАНДЪР КИЗИРЯН-КАЛЧЕВА",
+      "КАЛИН СИМЕОНОВ ПЕШОВ"
+    ],
+    "owners": [
+      "ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "113580690": {
+    "uic": "113580690",
+    "source": "commercial_register",
+    "name": "НИВЕЛ СТРОЙ",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "2006-01-01",
+    "founded_year": 2006,
+    "capital_eur": 511291.88,
+    "seat_city": "гр. Брезник",
+    "nace_bg": "Група по НКИД: 42.11 · Клас по НКИД: Строителство на автомагистрали, пътища и самолетни писти",
+    "managers": [
+      "ЙОРДАН ХРИСТОВ ЙОРДАНОВ"
+    ],
+    "owners": [
+      "ВЕЛКО ВЕНЦИСЛАВОВ РУЙКОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "123682269": {
+    "uic": "123682269",
+    "source": "commercial_register",
+    "name": "ТРЕЙС ГРУП ХОЛД",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "2005-01-01",
+    "founded_year": 2005,
+    "capital_eur": 12342000.0,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 4211 · Клас по НКИД: СТРОИТЕЛСТВО НА ПЪТИЩА И ПЪТНИ СЪОРЪЖЕНИЯ",
+    "managers": [
+      "Боян Стоянов Делчев"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "130131711": {
+    "uic": "130131711",
+    "source": "commercial_register",
+    "name": "ГБС - ИНФРАСТРУКТУРНО СТРОИТЕЛСТВО",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "1999-01-01",
+    "founded_year": 1999,
+    "capital_eur": 3042436.62,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "ТОДОР АНТОНОВ ГОЧЕВ",
+      "ГЕОРГИ ИВАНОВ КИЧУКОВ"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "101611650": {
+    "uic": "101611650",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Грома Холд - ЕООД",
+    "seat_city": "БЕЛО ПОЛЕ"
+  },
+  "201995489": {
+    "uic": "201995489",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АЛВЕ КОНСУЛТ - ЕООД",
+    "seat_city": "МАЛО БУЧИНО"
+  },
+  "813103524": {
+    "uic": "813103524",
+    "source": "commercial_register",
+    "name": "ИНЖСТРОЙИНЖЕНЕРИНГ",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "1993-01-01",
+    "founded_year": 1993,
+    "capital_eur": 1375144.96,
+    "seat_city": "гр. Варна",
+    "nace_bg": "Група по НКИД: 42.11 · Клас по НКИД: Строителство на автомагистрали, пътища и самолетни писти",
+    "managers": [
+      "МИЛЕН БАНКОВ ГОЧЕВ",
+      "ПЛАМЕН ГЕОРГИЕВ СТИЛИЯНОВ"
+    ],
+    "owners": [
+      "\"СТИЛИ РОУД\" ЕООД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "805488680": {
+    "uic": "805488680",
+    "source": "vies_only",
+    "vat_valid": false
+  },
+  "836014515": {
+    "uic": "836014515",
+    "source": "commercial_register",
+    "name": "АБ",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "1993-01-01",
+    "founded_year": 1993,
+    "capital_eur": 2550000.0,
+    "seat_city": "гр. Хасково",
+    "nace_bg": null,
+    "managers": [
+      "Тенчо Пасков Пасков",
+      "ЯНИНА ИВАНОВА ЯКОВА",
+      "ХРИСТО ДИМИТРОВ ХРИСТОВ",
+      "Теодора Цветанова Чолакова"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "115004094": {
+    "uic": "115004094",
+    "source": "commercial_register",
+    "name": "ЕВРОПЕЙСКИ ПЪТИЩА",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "1997-01-01",
+    "founded_year": 1997,
+    "capital_eur": 883014.0,
+    "seat_city": "гр. Пловдив",
+    "nace_bg": "Група по НКИД: 42.11 · Клас по НКИД: Строителство на автомагистрали, пътища и самолетни писти",
+    "managers": [
+      "МАРГАРИТА ИВАНОВА ПОПИВАНОВА",
+      "АНКА КИРИЛОВА САВЕВА",
+      "КРИСТИНА РУМЕНОВА ИВАНЧЕВА"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "203113877": {
+    "uic": "203113877",
+    "source": "commercial_register",
+    "name": "ПЪТИЩА ПЛОВДИВ ГРУП",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2014-06-20",
+    "founded_year": 2014,
+    "capital_eur": 510.0,
+    "seat_city": "гр. Пловдив",
+    "nace_bg": "Група по НКИД: 4211 · Клас по НКИД: СТРОИТЕЛСТВО НА АВТОМАГИСТРАЛИ, ПЪТИЩА",
+    "managers": [
+      "АНТОН ПАВЛОВ ЧОЛАКОВ"
+    ],
+    "owners": [
+      "АНТОН ПАВЛОВ ЧОЛАКОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "200081794": {
+    "uic": "200081794",
+    "source": "commercial_register",
+    "name": "ПЪТПЕРФЕКТ-Т",
+    "legal_form": "ЕАД",
+    "deed_status": 1,
+    "founded_date": "2008-04-09",
+    "founded_year": 2008,
+    "capital_eur": 5621000.0,
+    "seat_city": "гр. Силистра",
+    "nace_bg": null,
+    "managers": [
+      "ЖЕЛЯЗКО ДИМИТРОВ ДРУМЕВ",
+      "ГРИГОР ЦВЕТКОВ ИВАНОВ",
+      "ПАВЕЛ ВАСИЛЕВ ДИКОВСКИ",
+      "ВЕСЕЛИНА ВАСИЛЕВА ВЪЛЧЕВА-ДРУМЕВА"
+    ],
+    "owners": [
+      "\"ПЪТИНЖЕНЕРИНГСТРОЙ-Т\" ЕАД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "128056792": {
+    "uic": "128056792",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ТЕХНОСТРОЙ - ИНЖЕНЕРИНГ 99 - АД",
+    "seat_city": "ЯМБОЛ"
+  },
+  "175102326": {
+    "uic": "175102326",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГЕОСТРОЙ - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "835009611": {
+    "uic": "835009611",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЪТИНЖЕНЕРИНГСТРОЙ-Т - ЕАД",
+    "seat_city": "ТЪРГОВИЩЕ"
+  },
+  "127001597": {
+    "uic": "127001597",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АВТОМАГИСТРАЛИ - ЧЕРНО МОРЕ - АД",
+    "seat_city": "ШУМЕН"
+  },
+  "119081953": {
+    "uic": "119081953",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВДХ - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "811161735": {
+    "uic": "811161735",
+    "source": "commercial_register",
+    "name": "ГЕОРЕСУРС",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "1991-01-01",
+    "founded_year": 1991,
+    "capital_eur": 23634.47,
+    "seat_city": "гр. Симитли",
+    "nace_bg": null,
+    "managers": [
+      "МАРИО ГЕОРГИЕВ ПАВЛОВ"
+    ],
+    "owners": [
+      "\"ГЕОРЕСУРС-ВВГ\" ООД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "124000579": {
+    "uic": "124000579",
+    "source": "commercial_register",
+    "name": "ПЪТНО СТРОИТЕЛСТВО",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "1995-01-01",
+    "founded_year": 1995,
+    "capital_eur": 386613.15,
+    "seat_city": "гр. Добрич",
+    "nace_bg": "Група по НКИД: 4523 · Клас по НКИД: строителство на пътища",
+    "managers": [
+      "ВАЛЕНТИН ВИКТОРОВ ЗЕЛЕНЧЕНКО",
+      "ЯНКО АТАНАСОВ КАМЕНОВ",
+      "\"СКАТ - ХОЛДИНГ\" АД",
+      "\"ТЕРИН\" ЕООД"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "202924485": {
+    "uic": "202924485",
+    "source": "commercial_register",
+    "name": "ОБОНАТО БИЛД",
+    "legal_form": "ООД",
+    "deed_status": 1,
+    "founded_date": "2014-02-06",
+    "founded_year": 2014,
+    "capital_eur": 25500.0,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "ДИМИТЪР МИЛУШЕВ ПАНТЕЛЕЕВ",
+      "ОГНЯН КИРИЛОВ ГРОЗДЕВ"
+    ],
+    "owners": [
+      "ДИМИТЪР МИЛУШЕВ ПАНТЕЛЕЕВ",
+      "ВИ АР ЮНИВЪРСЪЛ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "205468389": {
+    "uic": "205468389",
+    "source": "commercial_register",
+    "name": "ПАУЪР СМАРТ",
+    "legal_form": "ООД",
+    "deed_status": 1,
+    "founded_date": "2019-01-14",
+    "founded_year": 2019,
+    "capital_eur": 5100.0,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 4299 · Клас по НКИД: Строителство на други съоръжения, некласифицирани",
+    "managers": [
+      "ЛЮБОМИР ХРИСТОВ ХРИСТЕВ",
+      "ЛЮБКА ДАКОВА ЙОСИФОВА"
+    ],
+    "owners": [
+      "ЛЮБОМИР ХРИСТОВ ХРИСТЕВ",
+      "ЛЮБКА ДАКОВА ЙОСИФОВА"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "202488671": {
+    "uic": "202488671",
+    "source": "commercial_register",
+    "name": "СА.И.Е.",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2013-03-19",
+    "founded_year": 2013,
+    "capital_eur": 41414.64,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 71.12 · Клас по НКИД: Инженерни дейности и технически консултации",
+    "managers": [
+      "Венцислав Борисов Петков"
+    ],
+    "owners": [
+      "\"ВИ ПИ СТРОЙ ИНЖЕНЕРИНГ\" ЕООД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "128555183": {
+    "uic": "128555183",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ТЕХНОПЪТСТРОЙ - ЕООД",
+    "seat_city": "ЯМБОЛ"
+  },
+  "204352937": {
+    "uic": "204352937",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕКО СТРОЙ ПРОЕКТ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "108681434": {
+    "uic": "108681434",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "НАР - ООД",
+    "seat_city": "МОМЧИЛГРАД"
+  },
+  "115345761": {
+    "uic": "115345761",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГБС - ПЛОВДИВ - АД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "813029821": {
+    "uic": "813029821",
+    "source": "commercial_register",
+    "name": "ПЪТИЩА И МОСТОВЕ",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "1993-01-01",
+    "founded_year": 1993,
+    "capital_eur": 3675044.7,
+    "seat_city": "гр. Провадия",
+    "nace_bg": null,
+    "managers": [
+      "Росен Иванов Колелиев"
+    ],
+    "owners": [
+      "\"ПЪТИЩА И ПЪТНИ СЪОРЪЖЕНИЯ\" АД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "130258609": {
+    "uic": "130258609",
+    "source": "commercial_register",
+    "name": "ИМПУЛС КО",
+    "legal_form": "ООД",
+    "deed_status": 2,
+    "founded_date": "2000-01-01",
+    "founded_year": 2000,
+    "capital_eur": 51000.0,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 4531 · Клас по НКИД: строителство на електрически инсталации",
+    "managers": [
+      "СВИЛЕН СВЕТОСЛАВОВ КРЪСТАНОВ"
+    ],
+    "owners": [
+      "\"ИМПУЛС ПРОЕКТ” ЕООД",
+      "СВИЛЕН СВЕТОСЛАВОВ КРЪСТАНОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "812233671": {
+    "uic": "812233671",
+    "source": "commercial_register",
+    "name": "ТЕХНО - ЕНЕРДЖИ",
+    "legal_form": "ООД",
+    "deed_status": 2,
+    "founded_date": "1995-01-01",
+    "founded_year": 1995,
+    "capital_eur": 104000.0,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 41.20 · Клас по НКИД: Строителство на жилищни и нежилищни сгради",
+    "managers": [
+      "ДИМИТЪР ЗЛАТИНОВ ХРУСАФОВ",
+      "ХЮСЕИН МУСА КУЛОВ"
+    ],
+    "owners": [
+      "ДИМИТЪР ЗЛАТИНОВ ХРУСАФОВ",
+      "ХЮСЕИН МУСА КУЛОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "203215490": {
+    "uic": "203215490",
+    "source": "commercial_register",
+    "name": "ПАРСЕК ГРУП",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2014-09-12",
+    "founded_year": 2014,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "БОНЧО ДИМОВ БОНЕВ",
+      "Ангелин Павлов Павлов"
+    ],
+    "owners": [
+      "БОНЧО ДИМОВ БОНЕВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "175219757": {
+    "uic": "175219757",
+    "source": "commercial_register",
+    "name": "КОПЕКС И КО.",
+    "legal_form": "ООД",
+    "deed_status": 2,
+    "founded_date": "2007-01-01",
+    "founded_year": 2007,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 43.12 · Клас по НКИД: Земни работи",
+    "managers": [
+      "Чавдар Димитров Савов"
+    ],
+    "owners": [
+      "Чавдар Димитров Савов",
+      "Силвана Николаеава Савова"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "835013079": {
+    "uic": "835013079",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕМУ - АД",
+    "seat_city": "Разбойна"
+  },
+  "204796422": {
+    "uic": "204796422",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "УЛТРА БИЛД - ООД",
+    "seat_city": "ЯМБОЛ"
+  },
+  "203634531": {
+    "uic": "203634531",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЮНАЙТЕД ПРОПЪРТИ ГРУП - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "205615476": {
+    "uic": "205615476",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СОФЕКОСТРОЙ - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "202027635": {
+    "uic": "202027635",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "\" ЕКОДИН \" - ЕООД",
+    "seat_city": "ГОЦЕ ДЕЛЧЕВ"
+  },
+  "104693344": {
+    "uic": "104693344",
+    "source": "commercial_register",
+    "name": "ПЪТНИ СТРОЕЖИ - ВЕЛИКО ТЪРНОВО",
+    "legal_form": "ЕАД",
+    "deed_status": 2,
+    "founded_date": "2007-01-01",
+    "founded_year": 2007,
+    "capital_eur": 3118776.61,
+    "seat_city": "гр. Велико Търново",
+    "nace_bg": "Група по НКИД: 42.11 · Клас по НКИД: Строителство на автомагистрали, пътища и самолетни писти",
+    "managers": [
+      "РУМЕН АТАНАСОВ ИГНАТОВ",
+      "ФИЛИП МАРИНЧЕВ МАРИНОВ",
+      "ГРИГОР ЦВЕТКОВ ИВАНОВ",
+      "Румен Колев Михайлов"
+    ],
+    "owners": [
+      "\"ПЪТИНЖЕНЕРИНГСТРОЙ - Т\"ЕАД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "206474936": {
+    "uic": "206474936",
+    "source": "commercial_register",
+    "name": "ПЪТСТРОЙ ВДХ",
+    "legal_form": "ЕАД",
+    "deed_status": 1,
+    "founded_date": "2021-04-14",
+    "founded_year": 2021,
+    "capital_eur": 6040038.4,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 42.11 · Клас по НКИД: Строителство на автомагистрали, пътища и самолетни писти",
+    "managers": [
+      "Неделина Радостинова Стойчева",
+      "Андон Янчев Михалев",
+      "Велико Димитров Желев",
+      "Николай Купенов Пашов"
+    ],
+    "owners": [
+      "ХИДРОСТРОЙ АД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "126658138": {
+    "uic": "126658138",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕВРОПЪТ 2005 - ООД",
+    "seat_city": "ХАСКОВО"
+  },
+  "131456729": {
+    "uic": "131456729",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МЕГА ХИДРОСТРОЙ - ЕООД",
+    "seat_city": "БОЖУРИЩЕ"
+  },
+  "200436836": {
+    "uic": "200436836",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГОЧЕВ СТИЛ - ЕООД",
+    "seat_city": "НЕДЕЛИНО"
+  },
+  "131458468": {
+    "uic": "131458468",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "РАЙКОМЕРС КОНСТРУКШЪН - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "202372115": {
+    "uic": "202372115",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Билдинг Комфорт - ООД",
+    "seat_city": "ВЕЛИКО ТЪРНОВО"
+  },
+  "205677435": {
+    "uic": "205677435",
+    "source": "commercial_register",
+    "name": "ТРАНСПОРТНО СТРОИТЕЛСТВО И ВЪЗСТАНОВЯВАНЕ",
+    "legal_form": "ЕАД",
+    "deed_status": 1,
+    "founded_date": "2019-05-29",
+    "founded_year": 2019,
+    "capital_eur": 27882997.95,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "КАЛОЯН ГЕОРГИЕВ ГЕОРГИЕВ",
+      "Начин",
+      "Марин Маринов Христов",
+      "СВЕТЛОЗАР ЦВЕТАНОВ ВЕШКОВ"
+    ],
+    "owners": [
+      "ДЪРЖАВАТА-ЧРЕЗ МИНИСТЕРСТВО НА ТРАНСПОРТА"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "201801960": {
+    "uic": "201801960",
+    "source": "commercial_register",
+    "name": "ЕВРОБУЛПРОДЖЕКТ",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2011-11-26",
+    "founded_year": 2011,
+    "capital_eur": 5112.92,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "ИВАН МИТКОВ ИВАНОВ"
+    ],
+    "owners": [
+      "ИВАН МИТКОВ ИВАНОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "202834251": {
+    "uic": "202834251",
+    "source": "commercial_register",
+    "name": "Фармвил",
+    "legal_form": "ЕАД",
+    "deed_status": 1,
+    "founded_date": "2013-11-27",
+    "founded_year": 2013,
+    "capital_eur": 25564.5,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "\"Аруна Адвайзъри\" ЕООД",
+      "Представляващ ЮЛ:",
+      "Благовестка Тонева Чамова",
+      "„Аруна Адвайзъри“ ЕООД"
+    ],
+    "owners": [
+      "„Аруна Адвайзъри“ ЕООД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "126729838": {
+    "uic": "126729838",
+    "source": "commercial_register",
+    "name": "ЕКО ТРАДЕКС ГРУП",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "2006-01-01",
+    "founded_year": 2006,
+    "capital_eur": 25500.0,
+    "seat_city": "гр. Хасково",
+    "nace_bg": null,
+    "managers": [
+      "ВЕЛИЧКО ХРИСТОВ МИНЕВ",
+      "ТЕНЧО ХРИСТОВ ЛИЛЯНОВ",
+      "ДАНИЕЛ РУМЕНОВ ГАРГОВ",
+      "ТОДОР ИВАНОВ ТОДОРОВ"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "206783085": {
+    "uic": "206783085",
+    "source": "commercial_register",
+    "name": "ИНФРА СТАНДАРТ",
+    "legal_form": "ООД",
+    "deed_status": 1,
+    "founded_date": "2022-01-12",
+    "founded_year": 2022,
+    "capital_eur": 5112.92,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 9609 · Клас по НКИД: ДРУГИ ПЕРСОНАЛНИ УСЛУГИ,НЕКЛАСИФИЦИРАНИ ДРУГАДЕ",
+    "managers": [
+      "ИВАЙЛО ОГНЯНОВ ТОТЕВ",
+      "ИВАН ВАЛЕРИЕВ ИВАНОВ"
+    ],
+    "owners": [
+      "ИВАЙЛО ОГНЯНОВ ТОТЕВ",
+      "ИВАН ВАЛЕРИЕВ ИВАНОВ",
+      "СТЕФАН ЖЕКОВ ПЕТРОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "812232530": {
+    "uic": "812232530",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БЛАГОУСТРОЙСТВЕНИ СТРОЕЖИ - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "200675697": {
+    "uic": "200675697",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ИНТЕГРИРАНИ ВОДНИ ПРОЕКТИ - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "204342601": {
+    "uic": "204342601",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ИНФРА ЕКСПЕРТ - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "175251156": {
+    "uic": "175251156",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЛЮНИК - ЕООД",
+    "seat_city": "ДРАГОМАН"
+  },
+  "831652485": {
+    "uic": "831652485",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГЛАВБОЛГАРСТРОЙ - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "103982953": {
+    "uic": "103982953",
+    "source": "commercial_register",
+    "name": "БАЛКАНСКИ",
+    "legal_form": "ООД",
+    "deed_status": 2,
+    "founded_date": "2005-01-01",
+    "founded_year": 2005,
+    "capital_eur": 2556.0,
+    "seat_city": "гр. Белослав",
+    "nace_bg": null,
+    "managers": [
+      "НИКОЛАЙ АНГЕЛОВ ПАНОВ",
+      "СТЕЛИАН АНГЕЛОВ ПАНОВ"
+    ],
+    "owners": [
+      "НИКОЛАЙ АНГЕЛОВ ПАНОВ",
+      "СТЕЛИАН АНГЕЛОВ ПАНОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "130608148": {
+    "uic": "130608148",
+    "source": "commercial_register",
+    "name": "ТРАНСКОНСУЛТ-22",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "2001-01-01",
+    "founded_year": 2001,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 7420 · Клас по НКИД: АРХИТЕКТУРНИ И ИНЖЕНЕРНИ ДЕЙНОСТИ И ТЕХНИЧЕСКА КОНСУЛТАЦИЯ",
+    "managers": [
+      "Венелина Русева Борисова",
+      "Павел Николаев Павлов"
+    ],
+    "owners": [
+      "Трансконсулт-Група ЕАД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "204521636": {
+    "uic": "204521636",
+    "source": "commercial_register",
+    "name": "Водоканалстрой-Костови",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2017-03-28",
+    "founded_year": 2017,
+    "capital_eur": 800683.09,
+    "seat_city": "гр. Бургас",
+    "nace_bg": null,
+    "managers": [
+      "Щерион Димитров Костов"
+    ],
+    "owners": [
+      "Веска Тодорова Костова"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "115816551": {
+    "uic": "115816551",
+    "source": "commercial_register",
+    "name": "ЗАПРЯНОВИ - 03",
+    "legal_form": "ООД",
+    "deed_status": 2,
+    "founded_date": "2003-01-01",
+    "founded_year": 2003,
+    "capital_eur": 2600.0,
+    "seat_city": "гр. Асеновград",
+    "nace_bg": "Група по НКИД: 4521 · Клас по НКИД: Строителна дейност",
+    "managers": [
+      "ВАКРИЛ ГЕОРГИЕВ ЗАПРЯНОВ",
+      "ГЕОРГИ ВАКРИЛОВ ЗАПРЯНОВ"
+    ],
+    "owners": [
+      "ГЕОРГИ ВАКРИЛОВ ЗАПРЯНОВ",
+      "ВАКРИЛ ГЕОРГИЕВ ЗАПРЯНОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "206422081": {
+    "uic": "206422081",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КАЛИСТРАТОВ ГРУП - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "121002176": {
+    "uic": "121002176",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГЕЛАК - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "200970046": {
+    "uic": "200970046",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕИВ - ООД",
+    "seat_city": "БУРГАС"
+  },
+  "200562468": {
+    "uic": "200562468",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВЕРА СТРОЙ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "831643461": {
+    "uic": "831643461",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СЛАВЛЕН - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "202889550": {
+    "uic": "202889550",
+    "source": "commercial_register",
+    "name": "ИНФРАИНЖСТРОЙ",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2014-01-16",
+    "founded_year": 2014,
+    "capital_eur": 5112.92,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "Рени Цветанова Господинова",
+      "ЦВЕТАН АСЕНОВ ГОСПОДИНОВ"
+    ],
+    "owners": [
+      "Рени Цветанова Господинова"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "147146949": {
+    "uic": "147146949",
+    "source": "commercial_register",
+    "name": "БРИЛЯНТ-СЛЪНЧЕВ БРЯГ",
+    "legal_form": "ООД",
+    "deed_status": 2,
+    "founded_date": "2007-01-01",
+    "founded_year": 2007,
+    "capital_eur": 71580.86,
+    "seat_city": "гр. Свети Влас",
+    "nace_bg": null,
+    "managers": [
+      "РУМЕН СТАНЧЕВ СТЕФАНОВ"
+    ],
+    "owners": [
+      "РУМЕН СТАНЧЕВ СТЕФАНОВ",
+      "ДИМИТЪР РУМЕНОВ СТЕФАНОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "104615209": {
+    "uic": "104615209",
+    "source": "commercial_register",
+    "name": "ДЖАМБО 33",
+    "legal_form": "ООД",
+    "deed_status": 2,
+    "founded_date": "2004-01-01",
+    "founded_year": 2004,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. Велико Търново",
+    "nace_bg": null,
+    "managers": [
+      "ТОДОР ПЕТРОВ ДЖАМБАЗОВ",
+      "Божидар Йорданов Василев"
+    ],
+    "owners": [
+      "ТОДОР ПЕТРОВ ДЖАМБАЗОВ",
+      "ФЮЧЪР КЕПИТЪЛ ЕСТЕЙТ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "203918478": {
+    "uic": "203918478",
+    "source": "commercial_register",
+    "name": "РЕНДСТРОЙ",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2016-02-11",
+    "founded_year": 2016,
+    "capital_eur": 1.0,
+    "seat_city": "гр. Бургас",
+    "nace_bg": null,
+    "managers": [
+      "МАРТИН НИКОЛАЕВ НИКОЛОВ"
+    ],
+    "owners": [
+      "\"Мартен Груп\" ЕООД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "103801869": {
+    "uic": "103801869",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЗЕБРА - ООД",
+    "seat_city": "АКСАКОВО"
+  },
+  "203756421": {
+    "uic": "203756421",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЮПИ ТРАНС 2015 - ЕООД",
+    "seat_city": "НОВИ ИСКЪР"
+  },
+  "831640764": {
+    "uic": "831640764",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕНЕРГОИНВЕСТИНЖЕНЕРИНГ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "203898584": {
+    "uic": "203898584",
+    "source": "vies_only",
+    "vat_valid": false
+  },
+  "831641818": {
+    "uic": "831641818",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ХИДРОСТРОИТЕЛСТВО - ООД",
+    "seat_city": "ГЕРМАН"
+  },
+  "203008787": {
+    "uic": "203008787",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АКТИВ БИЛДИНГ ИНК - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "203728856": {
+    "uic": "203728856",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТ КЛИНЪР - ЕООД",
+    "seat_city": "ХАСКОВО"
+  },
+  "200075161": {
+    "uic": "200075161",
+    "source": "commercial_register",
+    "name": "ИНФРАСТРУКТУРНИ  СИСТЕМИ",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2008-04-03",
+    "founded_year": 2008,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. Стара Загора",
+    "nace_bg": "Група по НКИД: · Клас по НКИД: проектиране и строителство",
+    "managers": [
+      "КАМЕН ПЕНЕВ ПЕЙКОВ"
+    ],
+    "owners": [
+      "Камен Пенев Пейков"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "202642315": {
+    "uic": "202642315",
+    "source": "commercial_register",
+    "name": "ЕЛИТ СТРОИТЕЛНА КОМПАНИЯ",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2013-06-28",
+    "founded_year": 2013,
+    "capital_eur": 5112.92,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "Иван Калинов Диков"
+    ],
+    "owners": [
+      "Иван Калинов Диков"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "202274087": {
+    "uic": "202274087",
+    "source": "commercial_register",
+    "name": "АКВА КОНСТРУКШЪН",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2012-10-17",
+    "founded_year": 2012,
+    "capital_eur": 1500.0,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "Цветелина Николова Димитрова"
+    ],
+    "owners": [
+      "Цветелина Николова Димитрова"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "117111115": {
+    "uic": "117111115",
+    "source": "commercial_register",
+    "name": "АЛФА 2000",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "1999-01-01",
+    "founded_year": 1999,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "Минко Динев Колев"
+    ],
+    "owners": [
+      "Минко Динев Колев"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "102124298": {
+    "uic": "102124298",
+    "source": "commercial_register",
+    "name": "СМК - МОНТАЖИ",
+    "legal_form": "АД",
+    "deed_status": 2,
+    "founded_date": "1997-01-01",
+    "founded_year": 1997,
+    "capital_eur": 207655.68,
+    "seat_city": "гр. Бургас",
+    "nace_bg": "Група по НКИД: 41.00 · Клас по НКИД: Строителство на жилищни и нежилищни сгради",
+    "managers": [
+      "НЕДЯЛКО АЛЕКСАНДРОВ НЕДЯЛКОВ",
+      "ДАНИ ЙОРДАНОВ ЕДРЕВ",
+      "БОРИСЛАВ ПЕТКОВ ВЕЛИКОВ"
+    ],
+    "owners": [],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "205378536": {
+    "uic": "205378536",
+    "source": "commercial_register",
+    "name": "КОТЕК",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2018-11-06",
+    "founded_year": 2018,
+    "capital_eur": 250.0,
+    "seat_city": "гр. Пловдив",
+    "nace_bg": "Група по НКИД: 41.20 · Клас по НКИД: Строителство на жилищни и нежилищни сгради",
+    "managers": [
+      "БОРИСЛАВ НИКОЛОВ ТАЧЕВ"
+    ],
+    "owners": [
+      "БОРИСЛАВ НИКОЛОВ ТАЧЕВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "148022630": {
+    "uic": "148022630",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЛАНЕКС ВАРНА - ООД",
+    "seat_city": "ВАРНА"
+  },
+  "204736650": {
+    "uic": "204736650",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Хидрострой България - ЕООД",
+    "seat_city": "СИЛИСТРА"
+  },
+  "202694924": {
+    "uic": "202694924",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЛАНЕКС ИНФРАСТРУКТУРА - ЕООД",
+    "seat_city": "ВЕЛИКО ТЪРНОВО"
+  },
+  "175396059": {
+    "uic": "175396059",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВИА КОНСТРУКТ ГРУП - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "104637700": {
+    "uic": "104637700",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БКС - ГОРНА ОРЯХОВИЦА - ЕАД",
+    "seat_city": "ГОРНА ОРЯХОВИЦА"
+  },
+  "120590883": {
+    "uic": "120590883",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Строй Инвест Груп 2 - ЕООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "205415283": {
+    "uic": "205415283",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ДК ИНФРА ИНВЕСТ - ЕООД",
+    "seat_city": "Бусманци Просвета"
+  },
+  "205558139": {
+    "uic": "205558139",
+    "source": "commercial_register",
+    "name": "Хидрострой груп",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2019-03-08",
+    "founded_year": 2019,
+    "capital_eur": 5000.0,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "НЕШКО ЙОРДАНОВ КОСТОВ"
+    ],
+    "owners": [
+      "НЕШКО ЙОРДАНОВ КОСТОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "824033568": {
+    "uic": "824033568",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПРОУЧВАНЕ И ДОБИВ НА НЕФТ И ГАЗ - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "131453327": {
+    "uic": "131453327",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПРО АРМ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "103882376": {
+    "uic": "103882376",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ТРАФИК ХОЛДИНГ - ЕООД",
+    "seat_city": "АКСАКОВО"
+  },
+  "200859512": {
+    "uic": "200859512",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МИНЕРАЛ 2009 - ЕООД",
+    "seat_city": "КОСТИНБРОД"
+  },
+  "811130355": {
+    "uic": "811130355",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПРЕСТИЖ БИЗНЕС-93 - ООД",
+    "seat_city": "БЛАГОЕВГРАД"
+  },
+  "207663911": {
+    "uic": "207663911",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВАРОФИД - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "204435807": {
+    "uic": "204435807",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АЛФАВИЛ СТРОЙ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "204352894": {
+    "uic": "204352894",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СИСКОМ ИНЖЕНЕРИНГ - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "208120103": {
+    "uic": "208120103",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ХИДРОСТРОЙ ПРОЕКТ ИГ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "205921868": {
+    "uic": "205921868",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕИС - СТРОИТЕЛНА КОМПАНИЯ - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "120564924": {
+    "uic": "120564924",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АРТСТРОЙ - ООД",
+    "seat_city": "СМОЛЯН"
+  },
+  "201432883": {
+    "uic": "201432883",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГЕОПЛАН КЪНСТРАКШЪН - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "202920330": {
+    "uic": "202920330",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЪТИНЖЕНЕРИНГ - АД",
+    "seat_city": "РУСЕ"
+  },
+  "130298137": {
+    "uic": "130298137",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БАЛКАНРЕМОНТ ИНЖЕНЕРИНГ - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "175410402": {
+    "uic": "175410402",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ТЕХНО СТРОЙ БЪЛГАРИЯ - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "104656120": {
+    "uic": "104656120",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВЕМАТ - ЕООД",
+    "seat_city": "ВЕЛИКО ТЪРНОВО"
+  },
+  "101534531": {
+    "uic": "101534531",
+    "source": "commercial_register",
+    "name": "ПЪТНО ПОДДЪРЖАНЕ - САНДАНСКИ",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "2000-01-01",
+    "founded_year": 2000,
+    "capital_eur": 26546.45,
+    "seat_city": "гр. Сандански",
+    "nace_bg": null,
+    "managers": [
+      "КРАСИМИР СЛАВЧЕВ ДУКОВ"
+    ],
+    "owners": [
+      "КРАСИМИР СЛАВЧЕВ ДУКОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "203791835": {
+    "uic": "203791835",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТОР ИНВЕСТ - АД",
+    "seat_city": "ДИМИТРОВГРАД"
+  },
+  "837035366": {
+    "uic": "837035366",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЪТИЩА - АД",
+    "seat_city": "ШУМЕН"
+  },
+  "204608735": {
+    "uic": "204608735",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Булстрой - монтажи - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "112062174": {
+    "uic": "112062174",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПАРТРЕЙД - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "115536179": {
+    "uic": "115536179",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПИМК - ООД",
+    "seat_city": "МАРКОВО"
+  },
+  "205898070": {
+    "uic": "205898070",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АКВА КОНСТРУКТ ГРУП - ЕООД",
+    "seat_city": "ХАСКОВО"
+  },
+  "131227940": {
+    "uic": "131227940",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕВРОБИЛД БЪЛГАРИЯ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "200058543": {
+    "uic": "200058543",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СИТАМЕКС ГАРДЪНС - ООД",
+    "seat_city": "БУРГАС"
+  },
+  "119054454": {
+    "uic": "119054454",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТРОЙГРУП - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "130169509": {
+    "uic": "130169509",
+    "source": "commercial_register",
+    "name": "СТРОЙМОНТАЖ",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "1999-01-01",
+    "founded_year": 1999,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. Пазарджик",
+    "nace_bg": "Група по НКИД: 45.21 · Клас по НКИД: Общо строителство на сгради и строителни съоръжения",
+    "managers": [
+      "Камен Николов Василев"
+    ],
+    "owners": [
+      "Камен Николов Василев"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "204510636": {
+    "uic": "204510636",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕМ ДЖИ СТРОЙ ГРУП - ЕООД",
+    "seat_city": "БОТЕВГРАД"
+  },
+  "203128975": {
+    "uic": "203128975",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Стар конструкшън - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "202252240": {
+    "uic": "202252240",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВИАС ИНЖЕНЕРИНГ - ООД",
+    "seat_city": "ВАРНА"
+  },
+  "206401308": {
+    "uic": "206401308",
+    "source": "vies_only",
+    "vat_valid": false
+  },
+  "204002090": {
+    "uic": "204002090",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ХИДРОБИЛД ТРАНС - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "203435981": {
+    "uic": "203435981",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЛАЙТИНГ ИНЖЕНЕРИНГ - ООД",
+    "seat_city": "БУРГАС"
+  },
+  "205144818": {
+    "uic": "205144818",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Строителна компания ВТ - ООД",
+    "seat_city": "ВЕЛИКО ТЪРНОВО"
+  },
+  "202756436": {
+    "uic": "202756436",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "НАДЕЖДА ВИ СТРОЙ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "206095320": {
+    "uic": "206095320",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГБС ГЛОБАЛ КЪНСТРЪКШЪН - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "202366429": {
+    "uic": "202366429",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Финтрейд Инженеринг - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "148005887": {
+    "uic": "148005887",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СОЛЕЙ 06 - ООД",
+    "seat_city": "ВАРНА"
+  },
+  "121235287": {
+    "uic": "121235287",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГАРАНТСТРОЙ 92 - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "831699193": {
+    "uic": "831699193",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЙОНИ ДМ - ЙОНКО СТОИЛОВ - ЕТ",
+    "seat_city": "СОФИЯ"
+  },
+  "200277370": {
+    "uic": "200277370",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БУЛСТРОЙ 77 - ЕООД",
+    "seat_city": "ГУЛЯНЦИ"
+  },
+  "103780688": {
+    "uic": "103780688",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "РИС - ЕООД",
+    "seat_city": "ВАРНА"
+  },
+  "177254610": {
+    "uic": "177254610",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЦЕРБ ЕАД - ЦЕРБ БИЛД ЕООД - ДЗЗД",
+    "seat_city": "СОФИЯ"
+  },
+  "131008947": {
+    "uic": "131008947",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВАК-02 - ООД",
+    "seat_city": "САМОКОВ"
+  },
+  "203640769": {
+    "uic": "203640769",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Електрикс - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "206123969": {
+    "uic": "206123969",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МИТЕС - ЕООД",
+    "seat_city": "ЗОРНИЦА"
+  },
+  "103561242": {
+    "uic": "103561242",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЪТСТРОЙ-ВАРНА - ЕООД",
+    "seat_city": "ВАРНА"
+  },
+  "119524605": {
+    "uic": "119524605",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЪТНО ПОДДЪРЖАНЕ-СЛИВЕН - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "206117165": {
+    "uic": "206117165",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ДРИЛЕКС - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "200119106": {
+    "uic": "200119106",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ДИО - 08 - ООД",
+    "seat_city": "БУРГАС"
+  },
+  "102895253": {
+    "uic": "102895253",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МЕГА ГИПС - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "102705120": {
+    "uic": "102705120",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АКВА СИСТЕМС - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "147003260": {
+    "uic": "147003260",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕВРОБИЛДИНГ ИНЖЕНЕРИНГ - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "830105641": {
+    "uic": "830105641",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "РОСТЕР - ООД",
+    "seat_city": "СМОЛЯН"
+  },
+  "207269553": {
+    "uic": "207269553",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КЛИМАТИЧНА КОМПАНИЯ - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "102912432": {
+    "uic": "102912432",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КИК ПРОЕКТ - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "128622443": {
+    "uic": "128622443",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КОНТРАСТ БИЛДИНГ - ЕООД",
+    "seat_city": "ЯМБОЛ"
+  },
+  "205627650": {
+    "uic": "205627650",
+    "source": "vies_only",
+    "vat_valid": false
+  },
+  "202237434": {
+    "uic": "202237434",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЛИН ПАРТНЪРС - ООД",
+    "seat_city": "ВРАЦА"
+  },
+  "102662516": {
+    "uic": "102662516",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПОМА ГРУП БУРГАС - ЕООД",
+    "seat_city": "ВЕЛИКО ТЪРНОВО"
+  },
+  "203546992": {
+    "uic": "203546992",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Билд инженеринг 09 - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "831928535": {
+    "uic": "831928535",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПСТ Груп - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "130463628": {
+    "uic": "130463628",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЩРАБАГ - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "201104210": {
+    "uic": "201104210",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЛУКСЪРИ ЛИВИНГ - ЕООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "103561146": {
+    "uic": "103561146",
+    "source": "commercial_register",
+    "name": "АВТОМАГИСТРАЛИ СОФИЯ",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "2000-01-01",
+    "founded_year": 2000,
+    "capital_eur": 275855.36,
+    "seat_city": "гр. София",
+    "nace_bg": "Група по НКИД: 4211 · Клас по НКИД: СТРОИТЕЛСТВО НА АВТОМАГИСТРАЛИ, ПЪТИЩА И САМОЛЕТНИ ПИСТИ",
+    "managers": [
+      "Игор Ачков",
+      "Десислава Евгениева Тодорова"
+    ],
+    "owners": [
+      "\"АМ 1 Д\" ЕООД"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "205663791": {
+    "uic": "205663791",
+    "source": "commercial_register",
+    "name": "ЕВОЛЮШЪН",
+    "legal_form": "ООД",
+    "deed_status": 1,
+    "founded_date": "2019-05-17",
+    "founded_year": 2019,
+    "capital_eur": 5112.92,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "ДАРИО ТИХОМИРОВ СТОЕВ"
+    ],
+    "owners": [
+      "СТРОЙ РЕНТ БИЛД",
+      "УАЙ2ЕЙ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "207818913": {
+    "uic": "207818913",
+    "source": "commercial_register",
+    "name": "ТИБ Строй",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2024-05-02",
+    "founded_year": 2024,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "МИЛЧО МИЛЧЕВ БОНЕВ"
+    ],
+    "owners": [
+      "МИЛЧО МИЛЧЕВ БОНЕВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "201847252": {
+    "uic": "201847252",
+    "source": "commercial_register",
+    "name": "ВИНС ИН ХОК",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2012-01-06",
+    "founded_year": 2012,
+    "capital_eur": 1.02,
+    "seat_city": "гр. Шумен",
+    "nace_bg": "Група по НКИД: 23.99 · Клас по НКИД: Производство на изделия от други неметални минерали, некласифицирани другаде",
+    "managers": [
+      "ЯРОСЛАВ ДИМОВ ХРИСТОВ"
+    ],
+    "owners": [
+      "Ярослав Димов Христов"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "204293638": {
+    "uic": "204293638",
+    "source": "commercial_register",
+    "name": "КОНСТРОЛ",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2016-10-19",
+    "founded_year": 2016,
+    "capital_eur": 136105.9,
+    "seat_city": "гр. София",
+    "nace_bg": null,
+    "managers": [
+      "МАРТИН РОСЕНОВ МАНОЛОВ"
+    ],
+    "owners": [
+      "МАРТИН РОСЕНОВ МАНОЛОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "103044056": {
+    "uic": "103044056",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕСКАНА - АД",
+    "seat_city": "ВАРНА"
+  },
+  "202815009": {
+    "uic": "202815009",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТРОЙКОМЕРС ПЛЕВЕН - АД",
+    "seat_city": "ПЛЕВЕН"
+  },
+  "207687517": {
+    "uic": "207687517",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МАРИЦА ИНФРА - ЕООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "201332388": {
+    "uic": "201332388",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Делчев Инженеринг - ООД",
+    "seat_city": "ПАЗАРДЖИК"
+  },
+  "205359703": {
+    "uic": "205359703",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АДИ ЕНЕРДЖИ ГРУП - ЕООД",
+    "seat_city": "Долни Главанак"
+  },
+  "201098985": {
+    "uic": "201098985",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕКОВАТ  -  БЪЛГАРИЯ - ЕООД",
+    "seat_city": "СМОЛЯН"
+  },
+  "202082418": {
+    "uic": "202082418",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МАРИДЕЛ 2012 - ЕООД",
+    "seat_city": "ЕТРОПОЛЕ"
+  },
+  "200431401": {
+    "uic": "200431401",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ИВТ   ДИВЕЛЪПМЪНТ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "206106158": {
+    "uic": "206106158",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Автомагистрали Пловдив - ЕООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "121015330": {
+    "uic": "121015330",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЪТСТРОЙ-92 - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "207998087": {
+    "uic": "207998087",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БЕСПОУК ГРУП - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "208430365": {
+    "uic": "208430365",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЮПИТЕР 05 - АД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "200905155": {
+    "uic": "200905155",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КОРЕКТ ФАКТОР - ЕООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "117046474": {
+    "uic": "117046474",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Роан-90 - ООД",
+    "seat_city": "РУСЕ"
+  },
+  "812198633": {
+    "uic": "812198633",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЧИСТОТА - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "202242431": {
+    "uic": "202242431",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЦЕНТЪР ПЛЕЙ - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "814224849": {
+    "uic": "814224849",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕТРА - ЕЛ - ООД",
+    "seat_city": "ВЕЛИКО ТЪРНОВО"
+  },
+  "208271176": {
+    "uic": "208271176",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Ню естейт инвестмънт 2025 - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "115015062": {
+    "uic": "115015062",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПЪТИНЖЕНЕРИНГ - ООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "207489670": {
+    "uic": "207489670",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МАРИЦА КОНСТРУКШЪН ЕООД - ЕООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "111553117": {
+    "uic": "111553117",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТЕНЛИ - 03 - ЕООД",
+    "seat_city": "ЛОМ"
+  },
+  "122001277": {
+    "uic": "122001277",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КРАССТРОЙ - ООД",
+    "seat_city": "САМОКОВ"
+  },
+  "130558439": {
+    "uic": "130558439",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СЕВЕРНИ ВОДИ - ООД",
+    "seat_city": "БУРГАС"
+  },
+  "121683301": {
+    "uic": "121683301",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ТРАНСРЕМОНТСТРОЙ - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "200255501": {
+    "uic": "200255501",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ОРС - ИНФРАСТРУКТУРА - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "113553048": {
+    "uic": "113553048",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ДЛВ - ЕООД",
+    "seat_city": "ПЕРНИК"
+  },
+  "202314635": {
+    "uic": "202314635",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ИЗОГЛАС СТРОЙ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "207387391": {
+    "uic": "207387391",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КМС - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "202596939": {
+    "uic": "202596939",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "РВС ИНЖЕНЕРИНГ - ООД",
+    "seat_city": "ПЕРНИК"
+  },
+  "131280918": {
+    "uic": "131280918",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Балкан-саст - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "206382622": {
+    "uic": "206382622",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АЛОКОР - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "102885437": {
+    "uic": "102885437",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КАБАНО-ПРОЕКТ - ООД",
+    "seat_city": "БУРГАС"
+  },
+  "203484487": {
+    "uic": "203484487",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АЛФА БИЛД ИНЖЕНЕРИНГ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "124624265": {
+    "uic": "124624265",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СВЕТИ НИКОЛА - ООД",
+    "seat_city": "ДОБРИЧ"
+  },
+  "207669992": {
+    "uic": "207669992",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ДЕМА ЕЛ 16 - ЕООД",
+    "seat_city": "АЙДЕМИР"
+  },
+  "200177935": {
+    "uic": "200177935",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕКА СТУДИО - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "131194604": {
+    "uic": "131194604",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ТИМ ТЕХНОЛОДЖИ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "203973767": {
+    "uic": "203973767",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БГНОВА - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "201579659": {
+    "uic": "201579659",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СОЛАР ИНВЕСТ 07 - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "175329555": {
+    "uic": "175329555",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МОНТАЖИ КО - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "112580619": {
+    "uic": "112580619",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕКО-ХИДРО-90 - ООД",
+    "seat_city": "ПАЗАРДЖИК"
+  },
+  "207555871": {
+    "uic": "207555871",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КЛИМА ПОЙНТ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "813144389": {
+    "uic": "813144389",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КОСМОС ШИПИНГ - АД",
+    "seat_city": "ВАРНА"
+  },
+  "124623284": {
+    "uic": "124623284",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТРОИТЕЛ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "205975093": {
+    "uic": "205975093",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТРОЙ - МАЛ - ЕООД",
+    "seat_city": "СЛЪНЧЕВО"
+  },
+  "206687464": {
+    "uic": "206687464",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БЕТА МАКС СТРОЙ - ООД",
+    "seat_city": "НЕДЕЛЕВО"
+  },
+  "208403279": {
+    "uic": "208403279",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВиК Елин Пелин - ЕООД",
+    "seat_city": "ЕЛИН ПЕЛИН"
+  },
+  "207167616": {
+    "uic": "207167616",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Оу Джи Инженеринг - ООД",
+    "seat_city": "ЯМБОЛ"
+  },
+  "200425074": {
+    "uic": "200425074",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "САВ - РАЗГРАД - ООД",
+    "seat_city": "РАЗГРАД"
+  },
+  "207830890": {
+    "uic": "207830890",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АЛИАНС СМАРТ ГРУП - ЕООД",
+    "seat_city": "ЯМБОЛ"
+  },
+  "175196705": {
+    "uic": "175196705",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕВРОНЕТ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "114078736": {
+    "uic": "114078736",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ИНЖСТРОЙ - ЕООД",
+    "seat_city": "ПЛЕВЕН"
+  },
+  "831914037": {
+    "uic": "831914037",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЦЕНТРАЛНА ЕНЕРГОРЕМОНТНА БАЗА - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "204890900": {
+    "uic": "204890900",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Сигма Логистика 2017 - ЕООД",
+    "seat_city": "БЛАГОЕВГРАД"
+  },
+  "202571423": {
+    "uic": "202571423",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СЕТАТЕХ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "204881424": {
+    "uic": "204881424",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВИАРХ СТУДИО - ЕООД",
+    "seat_city": "ВАРНА"
+  },
+  "203526018": {
+    "uic": "203526018",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "\"ЕКО СИТИ ПАРК\"ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "204070457": {
+    "uic": "204070457",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "\"ПСП СТРОЙ\" - АД",
+    "seat_city": "КЪРДЖАЛИ"
+  },
+  "110052320": {
+    "uic": "110052320",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВИАСТРОЙ - ЕАД",
+    "seat_city": "ЛОВЕЧ"
+  },
+  "201593071": {
+    "uic": "201593071",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Комунал Инженеринг - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "175293511": {
+    "uic": "175293511",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АВАНГАРД БИЛД - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "207706063": {
+    "uic": "207706063",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БУЛЕЛЕКТРИКС ИНВЕСТ - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "200388512": {
+    "uic": "200388512",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ИВЕЛИНСТРОЙ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "203796355": {
+    "uic": "203796355",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ФЮЧЪР ИНДЪСТРИС - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "200610482": {
+    "uic": "200610482",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СОЛИТЕХ - АД",
+    "seat_city": "СОФИЯ"
+  },
+  "203960623": {
+    "uic": "203960623",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "РЕГАЛ БИЛД - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "131169227": {
+    "uic": "131169227",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ИВКОМ - 63 - ЕООД",
+    "seat_city": "КОСТЕНЕЦ"
+  },
+  "207888299": {
+    "uic": "207888299",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КПМ ХОЛД - ЕООД",
+    "seat_city": "СТАМБОЛИЙСКИ"
+  },
+  "204505966": {
+    "uic": "204505966",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВЕНИКС ГРУП - ЕАД",
+    "seat_city": "СОФИЯ"
+  },
+  "102921748": {
+    "uic": "102921748",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Булпласт БГ - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "020767877": {
+    "uic": "020767877",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "РАСТЕР-ЮГ - ООД",
+    "seat_city": "БЛАГОЕВГРАД"
+  },
+  "201406237": {
+    "uic": "201406237",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КАЛЕЯ ТРЕЙД - ЕООД",
+    "seat_city": "ВАРНА"
+  },
+  "115870346": {
+    "uic": "115870346",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "САГРАДА - ООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "202678749": {
+    "uic": "202678749",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АВ БИЛД - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "201774826": {
+    "uic": "201774826",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ПРОМПРОЕКТ ВАРНА - ЕООД",
+    "seat_city": "ВАРНА"
+  },
+  "831376250": {
+    "uic": "831376250",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БИАД-С - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "102833771": {
+    "uic": "102833771",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БУРГАСЦВЕТ - 90 - ТАНЕВ - ЕООД",
+    "seat_city": "БУРГАС"
+  },
+  "102701517": {
+    "uic": "102701517",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СРЕГИ - ООД",
+    "seat_city": "БУРГАС"
+  },
+  "204794962": {
+    "uic": "204794962",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Детайл проект - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "204037902": {
+    "uic": "204037902",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Шенбор - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "123164262": {
+    "uic": "123164262",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕЛ КОНТРОЛ - ЕООД",
+    "seat_city": "СТАРА ЗАГОРА"
+  },
+  "203721413": {
+    "uic": "203721413",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "МИКО СТРОЙ ГРУП - ООД",
+    "seat_city": "ПЛОВДИВ"
+  },
+  "206093248": {
+    "uic": "206093248",
+    "source": "commercial_register",
+    "name": "ФОРЕСТА ГРУП",
+    "legal_form": "ЕООД",
+    "deed_status": 1,
+    "founded_date": "2020-05-13",
+    "founded_year": 2020,
+    "capital_eur": 5.11,
+    "seat_city": "гр. Монтана",
+    "nace_bg": null,
+    "managers": [
+      "ЦВЕТЕЛИНА ДИЛЯНОВА ГЕОРГИЕВА"
+    ],
+    "owners": [
+      "ЦВЕТЕЛИНА ДИЛЯНОВА ГЕОРГИЕВА"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "102814066": {
+    "uic": "102814066",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Партньори-А.Т. - ЕООД",
+    "seat_city": "КАРНОБАТ"
+  },
+  "205727500": {
+    "uic": "205727500",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Демар Канстракшън - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "113584862": {
+    "uic": "113584862",
+    "source": "commercial_register",
+    "name": "СТРОЙКОНСУЛТ",
+    "legal_form": "ЕООД",
+    "deed_status": 2,
+    "founded_date": "2006-01-01",
+    "founded_year": 2006,
+    "capital_eur": 2556.46,
+    "seat_city": "гр. Перник",
+    "nace_bg": "Група по НКИД: 4211 · Клас по НКИД: СТРОИТЕЛСТВО НА АВТОМ., ПЪТИЩА И САМ. ПИС",
+    "managers": [
+      "ИЛИЯН ЦАНКОВ ЦАНОВ"
+    ],
+    "owners": [
+      "ИЛИЯН ЦАНКОВ ЦАНОВ"
+    ],
+    "latest_fin_report_year": null,
+    "vat_valid": true
+  },
+  "201144735": {
+    "uic": "201144735",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТЕФСТРОЙ 2010 - ЕООД",
+    "seat_city": "МОНТАНА"
+  },
+  "202028826": {
+    "uic": "202028826",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ДИ ЕН ЕС ЕС - ЕООД",
+    "seat_city": "ПЛЕВЕН"
+  },
+  "131324873": {
+    "uic": "131324873",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "НЕТ ЕВРО - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "205663275": {
+    "uic": "205663275",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АТЛАС БИЛД ИНЖЕНЕРИНГ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "202397111": {
+    "uic": "202397111",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "АТЛАНТ 2013 - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "102829659": {
+    "uic": "102829659",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КИМТЕХ-БЪЛГАРИЯ - ООД",
+    "seat_city": "БУРГАС"
+  },
+  "200558950": {
+    "uic": "200558950",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ГАЛАКТИКА - М - 2009 - ЕООД",
+    "seat_city": "РУСЕ"
+  },
+  "200523814": {
+    "uic": "200523814",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ИНДЖОВСТРОЙ - ЕООД",
+    "seat_city": "БАНИТЕ"
+  },
+  "200010904": {
+    "uic": "200010904",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "БУЛПЛАН ИНВЕСТ - ООД",
+    "seat_city": "КЮСТЕНДИЛ"
+  },
+  "175167270": {
+    "uic": "175167270",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ВАМАР - ООД",
+    "seat_city": "СОФИЯ"
+  },
+  "175015871": {
+    "uic": "175015871",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ТАНДЕМ 1 - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "103895548": {
+    "uic": "103895548",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "Т И Д ИНЖЕНЕРИНГ - ЕООД",
+    "seat_city": "ВАРНА"
+  },
+  "813071788": {
+    "uic": "813071788",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "СТАНКА ВАСИЛЕВА - ЕТ",
+    "seat_city": "ВАРНА"
+  },
+  "204106476": {
+    "uic": "204106476",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "ЕЛВИС ДМ - ЕООД",
+    "seat_city": "СОФИЯ"
+  },
+  "108010887": {
+    "uic": "108010887",
+    "source": "vies_only",
+    "vat_valid": true,
+    "name": "КАПИТЕЛ - ПАНТЕЛЕЙ СИВКОВ - ЕТ",
+    "seat_city": "КЪРДЖАЛИ"
+  }
+}

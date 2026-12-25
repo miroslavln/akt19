@@ -37,7 +37,8 @@ from sqlalchemy.orm import sessionmaker
 from .app.database import Base
 from .app.main import _build_kss_summary, _serialize_project
 from .app.models import PublicWorksProject
-from .app.services.fraud_sanity_engine import recompute_buyer_winner_concentration, run_llm_deep_audit
+from .app.services.forensics import build_forensics_report, run_forensic_enrichment_and_scoring
+from .app.services.fraud_sanity_engine import run_llm_deep_audit
 from .app.services.geo_classifier import OBLASTS
 from .app.services.gps import backfill_all_project_gps
 from .app.services.kss_auditor import (
@@ -169,12 +170,14 @@ def main() -> int:
     ap.add_argument("--demo", action="store_true", help="Include illustrative demo cases. Never publish these.")
     ap.add_argument("--llm", action="store_true", help="Generate Gemini summaries for top flagged contracts")
     ap.add_argument("--llm-limit", type=int, default=25)
+    ap.add_argument("--reuse-chronology", action="store_true", help="Keep existing chronology.json if present")
+    ap.add_argument("--reuse-db", action="store_true", help="Re-score and export from existing build.db without re-downloading TED")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = ap.parse_args()
 
-    # 1. Fresh database
+    # 1. Fresh database (unless --reuse-db)
     BUILD_DB.parent.mkdir(parents=True, exist_ok=True)
-    if BUILD_DB.exists():
+    if BUILD_DB.exists() and not args.reuse_db:
         BUILD_DB.unlink()
     engine = create_engine(f"sqlite:///{BUILD_DB.as_posix()}")
     Base.metadata.create_all(bind=engine)
@@ -182,8 +185,8 @@ def main() -> int:
 
     # 2. Sources
     since = (datetime.now(timezone.utc) - timedelta(days=args.since_days)).strftime("%Y%m%d")
-    fetched = 0
-    if not args.no_sync:
+    fetched = db.query(PublicWorksProject).count() if args.reuse_db else 0
+    if not args.no_sync and not args.reuse_db:
         notices = fetch_ted_window(since, max_notices=args.max_notices)
         fetched = len(notices)
         ins, upd = upsert_ted_notices(db, notices)
@@ -198,7 +201,7 @@ def main() -> int:
         seed_sample_ocds_cases(db)
 
     backfill_all_project_gps(db)
-    recompute_buyer_winner_concentration(db)
+    registry = run_forensic_enrichment_and_scoring(db, skip_network=bool(args.no_sync))
 
     # 3. Curated КСС files
     kss_dir = CONTENT_DIR / "kss"
@@ -233,6 +236,9 @@ def main() -> int:
 
     # 5. Export
     out: Path = args.out
+    saved_chronology: bytes | None = None
+    if args.reuse_chronology and (out / "chronology.json").exists():
+        saved_chronology = (out / "chronology.json").read_bytes()
     if out.exists():
         shutil.rmtree(out)
     (out / "projects").mkdir(parents=True, exist_ok=True)
@@ -273,17 +279,25 @@ def main() -> int:
     }
     write_json(out / "index.json", index)
     write_json(out / "kss-catalog.json", BG_KSS_MARKET_CATALOG)
+    forensics = build_forensics_report(db, registry=registry)
+    write_json(out / "forensics.json", forensics)
 
     import gzip
 
-    from .build_chronology import build_chronology
+    if saved_chronology is not None:
+        (out / "chronology.json").write_bytes(saved_chronology)
+        print("[build] reused existing chronology.json")
+    else:
+        from .build_chronology import build_chronology
 
-    asyncio.run(build_chronology(out / "chronology.json"))
+        asyncio.run(build_chronology(out / "chronology.json"))
 
     raw = (out / "index.json").read_bytes()
+    f_raw = (out / "forensics.json").read_bytes()
     print(
         f"[build] wrote {len(rows)} contracts -> {out} "
-        f"(index.json {len(raw) / 1024:,.0f} KB, {len(gzip.compress(raw)) / 1024:,.0f} KB gzipped)"
+        f"(index.json {len(raw) / 1024:,.0f} KB / {len(gzip.compress(raw)) / 1024:,.0f} KB gz, "
+        f"forensics.json {len(f_raw) / 1024:,.0f} KB / {len(gzip.compress(f_raw)) / 1024:,.0f} KB gz)"
     )
     db.close()
     engine.dispose()

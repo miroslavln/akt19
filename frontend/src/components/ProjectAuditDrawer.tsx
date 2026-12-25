@@ -260,14 +260,92 @@ ${qs}
                     {project.municipality && <div className="text-muted text-[12px] mt-0.5">{project.municipality}</div>}
                   </Fact>
                   <Fact label={t.winner}>
-                    {project.winner_name || <span className="text-muted">{t.pendingWinner}</span>}
+                    <div>{project.winner_name || <span className="text-muted">{t.pendingWinner}</span>}</div>
                     {(project.winner_city || project.winner_uic) && (
-                      <div className="text-muted text-[12px] mt-0.5 tnum">
-                        {project.winner_city}
-                        {project.winner_uic ? ` · ЕИК ${project.winner_uic}` : ""}
+                      <div className="text-muted text-[12px] mt-0.5 tnum flex flex-wrap items-center gap-x-2">
+                        {project.winner_city && <span>{project.winner_city}</span>}
+                        {project.winner_uic && (
+                          <a
+                            href={`https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=${encodeURIComponent(project.winner_uic)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-mono text-[11.5px] underline underline-offset-4 hover:text-accent"
+                          >
+                            ЕИК {project.winner_uic} ↗
+                          </a>
+                        )}
                       </div>
                     )}
+                    {project.contractor_meta && (project.contractor_meta.founded_year || project.contractor_meta.capital_eur != null) && (
+                      <div className="mt-1 text-[11.5px] text-muted tnum">
+                        {project.contractor_meta.founded_year && (
+                          <span>{bg ? `Вписана ${project.contractor_meta.founded_year} г.` : `Est. ${project.contractor_meta.founded_year}`}</span>
+                        )}
+                        {project.contractor_meta.capital_eur != null && (
+                          <span>
+                            {project.contractor_meta.founded_year ? " · " : ""}
+                            {bg ? "Капитал " : "Capital "}
+                            {money(project.contractor_meta.capital_eur)}
+                          </span>
+                        )}
+                        {project.contractor_meta.vat_valid === true && <span className="text-ok"> · ДДС ✓</span>}
+                        {project.contractor_meta.vat_valid === false && <span className="text-accent"> · ДДС ✕</span>}
+                      </div>
+                    )}
+                    {project.contractor_meta &&
+                      ((project.contractor_meta.owners && project.contractor_meta.owners.length > 0) ||
+                        (project.contractor_meta.managers && project.contractor_meta.managers.length > 0)) && (
+                        <div className="mt-1 text-[11.5px] text-ink-2">
+                          <span className="text-muted">{bg ? "ТР управление: " : "Registry: "}</span>
+                          {(project.contractor_meta.owners?.length
+                            ? project.contractor_meta.owners
+                            : project.contractor_meta.managers || []
+                          )
+                            .slice(0, 2)
+                            .join(" · ")}
+                        </div>
+                      )}
                   </Fact>
+                  {project.consortium_members && (project.is_consortium || project.consortium_members.length > 1) && (
+                    <div className="col-span-2 py-3 border-b border-rule">
+                      <dt className="eyebrow">
+                        {bg
+                          ? "Състав на обединението / участници (разкриване по ЕИК)"
+                          : "Unmasked consortium / participating entities (by UIC)"}
+                      </dt>
+                      <dd className="mt-2 divide-y divide-rule border-t border-rule">
+                        {project.consortium_members.map((cm, idx) => (
+                          <div key={`${cm.uic || cm.name}-${idx}`} className="py-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[12.5px]">
+                            <div className="flex flex-wrap items-baseline gap-x-2">
+                              <span className="font-mono text-[10.5px] text-muted uppercase">
+                                {cm.is_dzzd ? (bg ? "[ДЗЗД]" : "[JV]") : bg ? "[Дружество]" : "[Firm]"}
+                              </span>
+                              <span className={cm.is_dzzd ? "text-muted" : "font-medium text-ink"}>{cm.name}</span>
+                              {cm.uic && (
+                                <a
+                                  href={`https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=${encodeURIComponent(cm.uic)}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-mono text-[11px] text-muted hover:text-accent underline underline-offset-4"
+                                >
+                                  ЕИК {cm.uic} ↗
+                                </a>
+                              )}
+                            </div>
+                            <div className="text-[11.5px] text-muted tnum flex flex-wrap gap-x-3">
+                              {cm.founded_year && <span>{bg ? `от ${cm.founded_year} г.` : `est. ${cm.founded_year}`}</span>}
+                              {cm.capital_eur != null && (
+                                <span>
+                                  {bg ? "кап." : "cap."} {money(cm.capital_eur)}
+                                </span>
+                              )}
+                              {cm.size && <span className="uppercase font-mono text-[10.5px]">{cm.size}</span>}
+                            </div>
+                          </div>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
                   <Fact label={bg ? "Договорена стойност" : "Contract value"}>
                     <span className="tnum">{money(project.effective_value_eur)}</span>
                   </Fact>

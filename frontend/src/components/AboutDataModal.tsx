@@ -50,8 +50,8 @@ export default function AboutDataModal({ open, onClose, lang, meta, total }: Pro
         <div className="px-7 py-6 border-t border-rule space-y-3 text-[12.5px] leading-relaxed text-ink-2">
           <p>
             {bg
-              ? "Сайтът е статичен и се обновява автоматично веднъж седмично: обявленията се изтеглят от TED (където ЦАИС ЕОП публикува поръчките над праговете на ЕС), класифицират се по ниво на управление и област и се оценяват по индикатори за риск."
-              : "The site is static and refreshes automatically once a week: notices are pulled from TED (where CAIS EOP publishes above-EU-threshold contracts), classified by level of government and province, and scored on risk indicators."}
+              ? "Сайтът е статичен и се обновява автоматично веднъж седмично: обявленията се изтеглят от TED (където ЦАИС ЕОП публикува поръчките над праговете на ЕС), класифицират се по ниво на управление и област и се оценяват по индикатори за риск. Обединенията (ДЗЗД) се разгръщат до реалните дружества по 9-цифрен ЕИК и се проверяват в Търговския регистър (ЕПЗЕУ) и EU VIES."
+              : "The site is static and refreshes automatically once a week: notices are pulled from TED (where CAIS EOP publishes above-EU-threshold contracts), classified by level of government and province, and scored on risk indicators. Joint ventures (ДЗЗД) are unmasked to their constituent 9-digit UIC firms and cross-checked against Bulgaria's Commercial Register and EU VIES."}
           </p>
           <p>
             {bg

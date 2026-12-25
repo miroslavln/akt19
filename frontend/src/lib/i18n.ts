@@ -121,7 +121,7 @@ export const LABELS = {
     colProject: "Поръчка",
     colValue: "Стойност",
     colEvidence: "Доказателства",
-    sources: "Източници: ЦАИС ЕОП (app.eop.bg) чрез TED eForms · Eurostat GISCO NUTS-3",
+    sources: "Източници: ЦАИС ЕОП (app.eop.bg) чрез TED eForms · Търговски регистър (ЕПЗЕУ) · EU VIES · Eurostat GISCO NUTS-3",
   },
   en: {
     appTitle: "Akt 19",
@@ -194,7 +194,7 @@ export const LABELS = {
     colProject: "Contract",
     colValue: "Value",
     colEvidence: "Evidence",
-    sources: "Sources: CAIS EOP (app.eop.bg) via TED eForms · Eurostat GISCO NUTS-3",
+    sources: "Sources: CAIS EOP (app.eop.bg) via TED eForms · Bulgarian Commercial Register · EU VIES · Eurostat GISCO NUTS-3",
   },
 } as const;
 

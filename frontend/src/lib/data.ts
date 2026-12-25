@@ -1,6 +1,7 @@
 import {
   ChronologyData,
   DataIndex,
+  ForensicsData,
   GovernanceBreakdown,
   KssCatalogEntry,
   OblastStat,
@@ -13,7 +14,7 @@ import {
 
 /** Set NEXT_PUBLIC_BASE_PATH when hosting under a sub-path (e.g. GitHub Pages "/akt19"). */
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
-export const DATA_VERSION = "2";
+export const DATA_VERSION = "3";
 export const dataUrl = (p: string) => `${BASE_PATH}/data/${p}`;
 
 export async function loadIndex(version = DATA_VERSION): Promise<DataIndex> {
@@ -25,6 +26,16 @@ export async function loadIndex(version = DATA_VERSION): Promise<DataIndex> {
 export async function loadChronology(version = DATA_VERSION): Promise<ChronologyData | null> {
   try {
     const r = await fetch(`${dataUrl("chronology.json")}?v=${encodeURIComponent(version)}`, { cache: "no-cache" });
+    if (!r.ok) return null;
+    return r.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function loadForensics(version = DATA_VERSION): Promise<ForensicsData | null> {
+  try {
+    const r = await fetch(`${dataUrl("forensics.json")}?v=${encodeURIComponent(version)}`, { cache: "no-cache" });
     if (!r.ok) return null;
     return r.json();
   } catch {

@@ -65,6 +65,10 @@ class ProjectOut(BaseModel):
     winner_name: Optional[str] = None
     winner_city: Optional[str] = None
     winner_uic: Optional[str] = None
+    is_consortium: bool = False
+    consortium_members: List[Dict[str, Any]] = []
+    contractor_meta: Dict[str, Any] = {}
+    contract_ref: Optional[str] = None
     cpv_code: Optional[str] = None
     work_category: str
     notice_type: str

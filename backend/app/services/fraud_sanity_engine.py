@@ -414,8 +414,33 @@ def evaluate_project_fraud_and_sanity(project: PublicWorksProject) -> None:
             ),
         })
 
-    # Preserve evidence-based flags maintained by other services (KSS audit, concentration)
-    preserved_codes = {"KSS_LINE_ITEM_OVERPRICE", "BUYER_WINNER_CONCENTRATION"}
+    # 9. "Инженеринг" Design-Build + Self-Supervision Loophole
+    is_eng_bundle = "инженеринг" in text_lower and any(k in text_lower for k in ["проектиране", "смр", "строител", "авторски надзор"])
+    if is_eng_bundle and val_eur >= 350_000 and project.notice_type != "modification":
+        has_supervision = "авторски надзор" in text_lower
+        single = project.bids_count == 1
+        near_ceiling = pct is not None and 98.5 <= pct <= 100.2 and not exact_artifact
+        if single or near_ceiling or has_supervision:
+            pts = 22 if (single and has_supervision) else 16
+            sev = "high" if (single or near_ceiling) else "medium"
+            flags.append({
+                "code": "ENGINEERING_DESIGN_BUILD_LOOPHOLE",
+                "severity": sev,
+                "points": pts,
+                "title_bg": "Капанът „Инженеринг“ (проектиране, СМР" + (" и авторски надзор" if has_supervision else "") + " в един договор)",
+                "title_en": "Design-Build 'Inzhenering' Bundle" + (" + Self-Supervision" if has_supervision else ""),
+                "detail_bg": (
+                    "Обединяването на проектиране и строителство позволява търгът да се спечели преди да има готов технически проект и точна КСС"
+                    + (", а изпълнителят сам осъществява авторски надзор над собствените си количества." if has_supervision else ".")
+                ),
+                "detail_en": (
+                    "Bundling technical design with construction awards the budget ceiling before an itemised Bill of Quantities exists"
+                    + (", while the builder exercises author supervision over its own scope." if has_supervision else ".")
+                ),
+            })
+
+    # Preserve evidence-based flags maintained by other services (KSS audit, concentration, registry forensics)
+    preserved_codes = {"KSS_LINE_ITEM_OVERPRICE", "BUYER_WINNER_CONCENTRATION", "CAPACITY_CAPITAL_AGE_ANOMALY"}
     for existing in json.loads(project.flags_json or "[]"):
         if existing.get("code") in preserved_codes:
             flags.append(existing)
@@ -595,6 +620,16 @@ def synthesize_sanity_narrative(
         zdoi.append({
             "bg": "Моля да предоставите техническата експертиза, доказваща наличието на „непредвидени обстоятелства“ / „неотложност“ съгласно ЗОП.",
             "en": "Please provide the independent engineering report proving 'unforeseen circumstances' or 'extreme urgency' under the Public Procurement Act.",
+        })
+    if "ENGINEERING_DESIGN_BUILD_LOOPHOLE" in codes:
+        zdoi.append({
+            "bg": "Моля да предоставите одобрения след договора технически/работен проект и окончателната КСС, изготвена от изпълнителя по инженеринга.",
+            "en": "Please provide the post-award technical design and itemised Bill of Quantities (КСС) authored by the design-build contractor.",
+        })
+    if "CAPACITY_CAPITAL_AGE_ANOMALY" in codes:
+        zdoi.append({
+            "bg": "Какви доказателства за технически капацитет, собствен персонал, механизация и подизпълнители е декларирал избраният изпълнител?",
+            "en": "What proof of technical capacity, in-house engineering staff, machinery, and subcontractors did the winning contractor submit?",
         })
     zdoi.append({
         "bg": "Извършван ли е независим строителен надзор и лабораторна проверка на вложените материали (дебелина на асфалт / бетон / материали) на обекта?",

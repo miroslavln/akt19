@@ -1,3 +1,5 @@
+import json
+import re
 from typing import Any, Dict, List, Optional, Tuple
 import httpx
 from sqlalchemy.orm import Session
@@ -29,6 +31,13 @@ TED_FIELDS = [
     "submission-url-lot",
     "winner-name",
     "winner-city",
+    "tendering-party-name",
+    "organisation-name-tenderer",
+    "organisation-identifier-tenderer",
+    "BT-165-Organization-Company",
+    "subcontracting-value",
+    "contract-identifier",
+    "modification-previous-notice-identifier",
     "total-value",
     "total-value-cur",
     "estimated-value-proc",
@@ -44,23 +53,197 @@ TED_FIELDS = [
     "modification-reason-description",
 ]
 
+_CORP_SUFFIX_RE = re.compile(
+    r"\b(ЕООД|ООД|ЕАД|АД|КДА|КД|СД|ЕТ|EOOD|OOD|EAD|AD|LTD|GMBH|SRL|SA|SPA)\b",
+    re.IGNORECASE,
+)
+_DZZD_NAME_RE = re.compile(
+    r"(\bДЗЗД\b|Д\.З\.З\.Д|ДРУЖЕСТВО ПО ЗЗД|ДРУЖЕСТВО ПО ЗАКОНА ЗА ЗАДЪЛЖЕНИЯТА|"
+    r"\bКОНСОРЦИУМ\b|\bОБЕДИНЕНИЕ\b|\bСДРУЖЕНИЕ\b|\bCONSORTIUM\b|\bJV\b)",
+    re.IGNORECASE,
+)
 
-def _pick_lang_text(field_val: Any, preferred: Tuple[str, ...] = ("bul", "eng")) -> Optional[str]:
-    if not field_val:
+
+def clean_bg_uic(raw: Any) -> Optional[str]:
+    """Extract clean 9-digit Bulgarian ЕИК / BULSTAT identifier if present."""
+    if raw is None:
         return None
+    s = str(raw).strip().upper()
+    s = re.sub(r"^(BG|ЕИК|БУЛСТАТ|UIC|VAT)[:\s-]*", "", s)
+    s = re.sub(r"[\s-]", "", s)
+    m = re.match(r"^(\d{9})(?:\d{4})?$", s)
+    if not m:
+        m2 = re.search(r"(?<!\d)(\d{9})(?!\d)", s)
+        if not m2:
+            return None
+        code = m2.group(1)
+    else:
+        code = m.group(1)
+    if code in {"000000000", "111111111", "999999999", "123456789"}:
+        return None
+    return code
+
+
+def is_dzzd_entity(name: str, uic: Optional[str]) -> bool:
+    """Detect unincorporated Bulgarian joint ventures (ДЗЗД / консорциум / обединение)."""
+    if _DZZD_NAME_RE.search(name or ""):
+        return True
+    if uic and uic.startswith(("176", "177", "178", "179", "18")) and not _CORP_SUFFIX_RE.search(name or ""):
+        return True
+    return False
+
+
+def _pick_lang_list(field_val: Any, preferred: Tuple[str, ...] = ("bul", "eng")) -> List[str]:
+    if not field_val:
+        return []
     if isinstance(field_val, str):
-        return field_val.strip()
+        v = field_val.strip()
+        return [v] if v else []
     if isinstance(field_val, list):
-        return " ".join(str(x) for x in field_val if x).strip() or None
+        return [str(x).strip() for x in field_val if x and str(x).strip()]
     if isinstance(field_val, dict):
         for lang in preferred:
             if lang in field_val and field_val[lang]:
                 v = field_val[lang]
-                return (" ".join(str(x) for x in v) if isinstance(v, list) else str(v)).strip()
+                if isinstance(v, list):
+                    return [str(x).strip() for x in v if x and str(x).strip()]
+                s = str(v).strip()
+                return [s] if s else []
         for v in field_val.values():
             if v:
-                return (" ".join(str(x) for x in v) if isinstance(v, list) else str(v)).strip()
-    return None
+                if isinstance(v, list):
+                    return [str(x).strip() for x in v if x and str(x).strip()]
+                s = str(v).strip()
+                return [s] if s else []
+    return []
+
+
+def _pick_lang_text(field_val: Any, preferred: Tuple[str, ...] = ("bul", "eng")) -> Optional[str]:
+    items = _pick_lang_list(field_val, preferred)
+    if not items:
+        return None
+    # Deduplicate while preserving order so multi-lot notices never repeat identical text 10 times
+    dedup: List[str] = []
+    seen = set()
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            dedup.append(item)
+    return " ".join(dedup).strip() or None
+
+
+def _split_embedded_members(name: str) -> List[str]:
+    """
+    Split single-string consortium names that embed multiple legal-form companies, e.g.:
+    'ЦЕРБ ЕАД - ЦЕРБ БИЛД ЕООД' or 'ДЗЗД ПЪТИЩА с участници: ФИРМА А ЕООД и ФИРМА Б ООД'.
+    """
+    if not name:
+        return []
+    # Check if ' - ', ' – ', ' и ', ',', ';' separates two distinct companies with legal suffixes
+    parts = re.split(r"\s*(?:;|,|\s+и\s+|\s+[-–/]\s+|с участници:?|участници:?)\s*", name)
+    firms = [p.strip(' "„“()') for p in parts if _CORP_SUFFIX_RE.search(p) and not _DZZD_NAME_RE.search(p)]
+    return firms if len(firms) >= 2 else []
+
+
+def extract_tenderer_structure(notice: Dict[str, Any]) -> Tuple[Optional[str], Optional[str], bool, List[Dict[str, Any]]]:
+    """
+    Extract clean display winner_name, primary 9-digit ЕИК, is_consortium flag,
+    and structured member entities (unmasking ДЗЗД joint ventures).
+    """
+    ont_names = _pick_lang_list(notice.get("organisation-name-tenderer"), ("bul", "eng"))
+    win_names = _pick_lang_list(notice.get("winner-name"), ("bul", "eng"))
+    tp_names = _pick_lang_list(notice.get("tendering-party-name"), ("bul", "eng"))
+    raw_uics = notice.get("organisation-identifier-tenderer")
+    uic_list = raw_uics if isinstance(raw_uics, list) else ([raw_uics] if raw_uics else [])
+    raw_sizes = notice.get("BT-165-Organization-Company")
+    size_list = [str(s).lower() for s in (raw_sizes if isinstance(raw_sizes, list) else ([raw_sizes] if raw_sizes else []))]
+
+    names_src = ont_names if ont_names else win_names
+    if not names_src and tp_names:
+        names_src = tp_names
+    if not names_src:
+        return None, None, False, []
+
+    members: List[Dict[str, Any]] = []
+    seen_keys = set()
+
+    if ont_names and len(ont_names) == len(uic_list):
+        for idx, nm in enumerate(ont_names):
+            clean_nm = " ".join(nm.split()).strip()
+            if not clean_nm:
+                continue
+            uic = clean_bg_uic(uic_list[idx])
+            sz = size_list[idx] if idx < len(size_list) else (size_list[0] if len(size_list) == 1 else None)
+            dzzd = is_dzzd_entity(clean_nm, uic)
+            key = (uic or clean_nm.upper())
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+            members.append({
+                "name": clean_nm,
+                "uic": uic,
+                "is_dzzd": dzzd,
+                "size": sz,
+            })
+    else:
+        # Deduplicate names_src while preserving order
+        dedup_names: List[str] = []
+        for nm in names_src:
+            clean_nm = " ".join(nm.split()).strip()
+            if clean_nm and clean_nm.upper() not in {x.upper() for x in dedup_names}:
+                dedup_names.append(clean_nm)
+        clean_uics = [clean_bg_uic(u) for u in uic_list]
+        for idx, clean_nm in enumerate(dedup_names):
+            uic = clean_uics[idx] if idx < len(clean_uics) else (clean_uics[0] if len(clean_uics) == 1 and len(dedup_names) == 1 else None)
+            sz = size_list[idx] if idx < len(size_list) else (size_list[0] if len(size_list) == 1 else None)
+            dzzd = is_dzzd_entity(clean_nm, uic)
+            members.append({
+                "name": clean_nm,
+                "uic": uic,
+                "is_dzzd": dzzd,
+                "size": sz,
+            })
+
+    # If there's only 1 entry and it's a DZZD whose string embeds constituent firms, unpack them too
+    if len(members) == 1 and members[0]["is_dzzd"]:
+        sub_firms = _split_embedded_members(members[0]["name"])
+        for sf in sub_firms:
+            members.append({"name": sf, "uic": None, "is_dzzd": False, "size": members[0].get("size")})
+
+    dzzd_entries = [m for m in members if m["is_dzzd"]]
+    firm_entries = [m for m in members if not m["is_dzzd"]]
+    tp_dedup = list(dict.fromkeys(" ".join(t.split()).strip() for t in tp_names if t and t.strip()))
+
+    is_consortium = bool(dzzd_entries) or (len(tp_dedup) == 1 and len(firm_entries) > 1)
+
+    # Build clean, human-readable winner_name that exposes hidden consortium members
+    if is_consortium:
+        lead_label = dzzd_entries[0]["name"] if dzzd_entries else (tp_dedup[0] if tp_dedup else None)
+        firm_names = [f["name"] for f in firm_entries if not lead_label or f["name"].upper() != lead_label.upper()]
+        if lead_label and firm_names:
+            joined_firms = " · ".join(firm_names)
+            display_name = f"{lead_label} ({joined_firms})"
+        elif lead_label:
+            display_name = lead_label
+        else:
+            display_name = "Обединение: " + " · ".join(f["name"] for f in firm_entries)
+    else:
+        display_name = " · ".join(m["name"] for m in members)
+
+    if len(display_name) > 250:
+        display_name = display_name[:247].rstrip() + "…"
+
+    # Primary UIC: prefer first real company UIC if single firm, or first available UIC
+    primary_uic = None
+    if len(firm_entries) == 1 and firm_entries[0].get("uic"):
+        primary_uic = firm_entries[0]["uic"]
+    else:
+        for m in firm_entries + dzzd_entries:
+            if m.get("uic"):
+                primary_uic = m["uic"]
+                break
+
+    return display_name, primary_uic, is_consortium, members
 
 
 def _clean_ted_title(raw_title: Optional[str]) -> str:
@@ -124,15 +307,10 @@ def _extract_bids(notice: Dict[str, Any]) -> Tuple[Optional[int], Optional[int]]
 async def sync_live_bulgarian_tenders(db: Session, limit: int = 40) -> Dict[str, int]:
     """
     Pull live Bulgarian public works procurement notices (CPV 45*) mirrored from CAIS EOP
-    to the EU TED v3 API, Focusing on contract awards (can-standard), active tenders, and modifications.
+    to the EU TED v3 API, focusing on contract awards (can-standard), active tenders, and modifications.
     """
-    inserted = 0
-    updated = 0
-
     queries = [
-        # Recent contract awards with winners, bid counts, and final prices
         ("buyer-country = BGR AND classification-cpv = 45* AND notice-type = can-standard AND publication-date >= 20250101 SORT BY publication-date DESC", max(20, int(limit * 0.7))),
-        # Recent active tenders & contract modifications
         ("buyer-country = BGR AND classification-cpv = 45* AND notice-type IN (cn-standard, can-modif) AND publication-date >= 20260101 SORT BY publication-date DESC", max(10, int(limit * 0.3))),
     ]
 
@@ -230,8 +408,16 @@ def upsert_ted_notices(db: Session, notices: List[Dict[str, Any]]) -> Tuple[int,
             notice_type = "tender"
 
         proc_type = n.get("procedure-type") or "open"
-        winner_name = _pick_lang_text(n.get("winner-name"), ("bul", "eng"))
+        winner_name, winner_uic, is_consortium, members = extract_tenderer_structure(n)
         winner_city = _pick_lang_text(n.get("winner-city"), ("bul", "eng"))
+
+        prev_ids = n.get("modification-previous-notice-identifier")
+        c_ids = n.get("contract-identifier")
+        contract_ref = None
+        if isinstance(prev_ids, list) and prev_ids:
+            contract_ref = str(prev_ids[0])[:120]
+        elif isinstance(c_ids, list) and c_ids:
+            contract_ref = str(c_ids[0])[:120]
 
         est_eur = _to_eur(n.get("estimated-value-proc"), n.get("estimated-value-cur-proc"))
         tot_eur = _to_eur(n.get("total-value"), n.get("total-value-cur"))
@@ -291,6 +477,10 @@ def upsert_ted_notices(db: Session, notices: List[Dict[str, Any]]) -> Tuple[int,
         proj.buyer_name = buyer_name
         proj.winner_name = winner_name
         proj.winner_city = winner_city
+        proj.winner_uic = winner_uic
+        proj.is_consortium = 1 if is_consortium else 0
+        proj.consortium_members_json = json.dumps(members, ensure_ascii=False)
+        proj.contract_ref = contract_ref
         proj.cpv_code = cpv_code
         proj.work_category = work_cat
         proj.notice_type = notice_type

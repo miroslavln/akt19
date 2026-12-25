@@ -2,14 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import BulgariaOblastMap from "@/components/BulgariaOblastMap";
+import ForensicInvestigations from "@/components/ForensicInvestigations";
 import LeadershipTimeline from "@/components/LeadershipTimeline";
 import ProjectAuditDrawer from "@/components/ProjectAuditDrawer";
 import AboutDataModal from "@/components/AboutDataModal";
 import { ScoreBar, SectionHead, Segmented } from "@/components/ui";
-import { computeOblastStats, computeOverview, filterRows, loadChronology, loadIndex } from "@/lib/data";
+import { computeOblastStats, computeOverview, filterRows, loadChronology, loadForensics, loadIndex } from "@/lib/data";
 import { formatMoney, getCategoryLabel, getGovernanceLabel, LABELS, moneyParts } from "@/lib/i18n";
 import { C, riskTextColor, RISK_SCALE, severityColor } from "@/lib/palette";
-import { ChronologyData, DataIndex, Lang, OblastStat, OverviewData, ProjectRow } from "@/lib/types";
+import { ChronologyData, DataIndex, ForensicsData, Lang, OblastStat, OverviewData, ProjectRow } from "@/lib/types";
 
 type DrawerTab = "overview" | "kss";
 
@@ -58,6 +59,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
 
   const [index, setIndex] = useState<DataIndex | null>(null);
   const [chronology, setChronology] = useState<ChronologyData | null>(null);
+  const [forensics, setForensics] = useState<ForensicsData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeRow, setActiveRow] = useState<ProjectRow | null>(null);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("overview");
@@ -72,6 +74,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
       .then((d) => alive && setIndex(d))
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : "Failed to load data"));
     loadChronology(initialVer).then((c) => alive && setChronology(c));
+    loadForensics(initialVer).then((f) => alive && setForensics(f));
     return () => {
       alive = false;
     };
@@ -144,6 +147,26 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
     setActiveRow(p);
   }, []);
   const closeDrawer = useCallback(() => setActiveRow(null), []);
+
+  const openContractById = useCallback(
+    (externalId: string) => {
+      const found = (all || initial?.topRows || []).find((r) => r.external_id === externalId);
+      if (found) openRow(found, "overview");
+    },
+    [all, initial, openRow]
+  );
+
+  const filterAndScrollToRegister = useCallback((term: string) => {
+    setSelectedOblast(null);
+    setGovernanceLevel("");
+    setWorkCategory("");
+    setRiskFilter("");
+    setFlagFilter("");
+    setOfficialFilter(null);
+    setOnlyKss(false);
+    setSearchQuery(term);
+    document.getElementById("register")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const anyFilter = !!selectedOblast || !!governanceLevel || !!workCategory || !!riskFilter || !!flagFilter || !!officialFilter || onlyKss || !!searchQuery;
   function resetFilters() {
@@ -222,7 +245,14 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
             </span>
             <span className="hidden md:inline text-[12px] text-muted truncate">{t.appTagline}</span>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5">
+            <a
+              href="#forensics"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 hover:text-accent transition-colors"
+            >
+              <span className="w-1.5 h-1.5 inline-block" style={{ background: C.accent }} />
+              {lang === "bg" ? "Разследвания" : "Forensics"}
+            </a>
             <Segmented value={lang} onChange={setLang} options={[{ id: "bg", label: "БГ" }, { id: "en", label: "EN" }]} />
             <button
               onClick={() => setAboutOpen(true)}
@@ -472,10 +502,18 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
           lang={lang}
         />
 
+        {/* ─────────────── Automated Forensic Investigations ─────────────── */}
+        <ForensicInvestigations
+          forensics={forensics}
+          lang={lang}
+          onOpenContractId={openContractById}
+          onFilterSearch={filterAndScrollToRegister}
+        />
+
         {/* ─────────────── Authorities ─────────────── */}
         {overview && overview.top_flagged_authorities.length > 0 && (
           <section className="py-12 border-b border-rule">
-            <SectionHead eyebrow={`05 — ${lang === "bg" ? "Възложители" : "Authorities"}`} title={t.topAuthoritiesTitle} />
+            <SectionHead eyebrow={`06 — ${lang === "bg" ? "Възложители" : "Authorities"}`} title={t.topAuthoritiesTitle} />
             <div className="overflow-x-auto">
               <table className="w-full text-[12.5px] min-w-[720px]">
                 <thead>
@@ -524,9 +562,9 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
         )}
 
         {/* ─────────────── Contract register ─────────────── */}
-        <section className="py-12">
+        <section id="register" className="py-12 scroll-mt-16">
           <SectionHead
-            eyebrow={`06 — ${lang === "bg" ? "Регистър" : "Register"}`}
+            eyebrow={`07 — ${lang === "bg" ? "Регистър" : "Register"}`}
             title={t.explorerTitle}
             note={`${totalCount.toLocaleString("bg-BG")} ${t.projectsWord}`}
           />

@@ -28,6 +28,10 @@ def ensure_sqlite_columns() -> None:
         ("kss_items_count", "INTEGER DEFAULT 0"),
         ("kss_flagged_items_count", "INTEGER DEFAULT 0"),
         ("kss_overcharge_eur", "FLOAT DEFAULT 0.0"),
+        ("is_consortium", "INTEGER DEFAULT 0"),
+        ("consortium_members_json", "TEXT DEFAULT '[]'"),
+        ("contractor_meta_json", "TEXT DEFAULT '{}'"),
+        ("contract_ref", "VARCHAR(128)"),
     ]
     with engine.begin() as conn:
         rows = conn.execute(text("PRAGMA table_info(public_works_projects)")).fetchall()

@@ -31,6 +31,8 @@ from .services.ocds_importer import ingest_cais_eop_ocds_payload
 from .services.seed_cases import seed_sample_ocds_cases
 from .services.ted_eop_sync import sync_live_bulgarian_tenders
 
+ensure_sqlite_columns()
+
 
 def _serialize_project(p: PublicWorksProject) -> ProjectOut:
     return ProjectOut(
@@ -55,6 +57,10 @@ def _serialize_project(p: PublicWorksProject) -> ProjectOut:
         winner_name=p.winner_name,
         winner_city=p.winner_city,
         winner_uic=p.winner_uic,
+        is_consortium=bool(p.is_consortium),
+        consortium_members=json.loads(p.consortium_members_json or "[]"),
+        contractor_meta=json.loads(p.contractor_meta_json or "{}"),
+        contract_ref=p.contract_ref,
         cpv_code=p.cpv_code,
         work_category=p.work_category,
         notice_type=p.notice_type,

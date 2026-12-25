@@ -35,6 +35,10 @@ class PublicWorksProject(Base):
     winner_name = Column(String(256), index=True, nullable=True)
     winner_city = Column(String(128), nullable=True)
     winner_uic = Column(String(64), nullable=True)
+    is_consortium = Column(Integer, default=0)
+    consortium_members_json = Column(Text, default="[]")
+    contractor_meta_json = Column(Text, default="{}")
+    contract_ref = Column(String(128), nullable=True)
 
     # Classification & Procedure
     cpv_code = Column(String(32), index=True, nullable=True)

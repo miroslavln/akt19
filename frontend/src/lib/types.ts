@@ -110,6 +110,37 @@ export interface ProjectRow {
   q: string;
 }
 
+export interface ConsortiumMember {
+  name: string;
+  uic?: string | null;
+  is_dzzd?: boolean;
+  size?: string | null;
+  founded_year?: number | null;
+  founded_date?: string | null;
+  capital_eur?: number | null;
+  legal_form?: string | null;
+  seat_city?: string | null;
+  vat_valid?: boolean | null;
+  owners?: string[];
+  managers?: string[];
+}
+
+export interface ContractorMeta {
+  uic?: string | null;
+  source?: string;
+  name?: string | null;
+  legal_form?: string | null;
+  founded_date?: string | null;
+  founded_year?: number | null;
+  capital_eur?: number | null;
+  seat_city?: string | null;
+  nace_bg?: string | null;
+  managers?: string[];
+  owners?: string[];
+  latest_fin_report_year?: number | null;
+  vat_valid?: boolean | null;
+}
+
 /** Full contract detail shipped in projects/<file>.json. */
 export interface Project {
   external_id: string;
@@ -129,6 +160,10 @@ export interface Project {
   winner_name?: string | null;
   winner_city?: string | null;
   winner_uic?: string | null;
+  is_consortium?: boolean;
+  consortium_members?: ConsortiumMember[];
+  contractor_meta?: ContractorMeta;
+  contract_ref?: string | null;
   cpv_code?: string | null;
   work_category: string;
   notice_type: string;
@@ -186,6 +221,167 @@ export interface ChronologyData {
   end_date: string;
   total_notices: number;
   scopes: Record<string, ChronologyScope>;
+}
+
+export interface ForensicSampleContract {
+  external_id: string;
+  file: string;
+  title_bg: string;
+  buyer_name?: string;
+  value_eur: number;
+  risk_score?: number;
+  bids_count?: number | null;
+  via_dzzd?: boolean;
+  publication_date?: string | null;
+  contract_ref?: string | null;
+}
+
+export interface CapturedAuthorityLead {
+  buyer_name: string;
+  governance_level: string;
+  oblast_code: string;
+  oblast_bg: string;
+  oblast_en: string;
+  dominant_contractor: string;
+  dominant_uic?: string | null;
+  contractor_awards: number;
+  total_authority_awards: number;
+  via_consortium_count: number;
+  single_bid_awards: number;
+  contractor_eur: number;
+  authority_total_eur: number;
+  share_pct: number;
+  official_bg?: string | null;
+  official_en?: string | null;
+  official_role?: "pm" | "mayor" | null;
+  sample_contracts: ForensicSampleContract[];
+}
+
+export interface UnmaskedCorporateGroup {
+  uic?: string | null;
+  name: string;
+  legal_form?: string | null;
+  seat_city?: string | null;
+  founded_year?: number | null;
+  capital_eur?: number | null;
+  company_size?: string | null;
+  vat_valid?: boolean | null;
+  owners: string[];
+  managers: string[];
+  total_awards: number;
+  direct_awards: number;
+  consortium_awards: number;
+  total_eur: number;
+  direct_eur: number;
+  consortium_eur: number;
+  single_bid_rate_pct: number;
+  consortium_aliases: string[];
+  co_partners: { name: string; uic?: string | null; joint_awards: number; joint_eur: number }[];
+  top_buyers: { buyer_name: string; awards: number; eur: number }[];
+  top_contracts: ForensicSampleContract[];
+}
+
+export interface CeilingSniperLead {
+  external_id: string;
+  file: string;
+  title_bg: string;
+  buyer_name: string;
+  oblast_bg: string;
+  oblast_en: string;
+  winner_name?: string | null;
+  winner_uic?: string | null;
+  estimated_eur: number;
+  awarded_eur: number;
+  gap_eur: number;
+  match_pct: number;
+  risk_score: number;
+  publication_date?: string | null;
+}
+
+export interface EngineeringLoopholeLead {
+  external_id: string;
+  file: string;
+  title_bg: string;
+  buyer_name: string;
+  oblast_bg: string;
+  oblast_en: string;
+  winner_name?: string | null;
+  winner_uic?: string | null;
+  value_eur: number;
+  match_pct?: number | null;
+  bids_count?: number | null;
+  has_author_supervision: boolean;
+  risk_score: number;
+  publication_date?: string | null;
+}
+
+export interface CapacityAnomalyLead {
+  external_id: string;
+  file: string;
+  title_bg: string;
+  buyer_name: string;
+  winner_name?: string | null;
+  winner_uic?: string | null;
+  value_eur: number;
+  founded_year?: number | null;
+  capital_eur?: number | null;
+  company_size?: string | null;
+  vat_valid?: boolean | null;
+  detail_bg: string;
+  detail_en: string;
+  risk_score: number;
+  publication_date?: string | null;
+}
+
+export interface DirectAwardLead {
+  external_id: string;
+  file: string;
+  title_bg: string;
+  buyer_name: string;
+  oblast_bg: string;
+  oblast_en: string;
+  winner_name?: string | null;
+  winner_uic?: string | null;
+  value_eur: number;
+  risk_score: number;
+  publication_date?: string | null;
+}
+
+export interface AnnexClusterLead {
+  buyer_name: string;
+  winner_name: string;
+  annex_count: number;
+  max_contract_eur: number;
+  reasons: string[];
+  sample_contracts: ForensicSampleContract[];
+}
+
+export interface ForensicsData {
+  generated_at: string;
+  summary: {
+    captured_authorities_count: number;
+    captured_eur: number;
+    consortium_awards_count: number;
+    consortium_eur: number;
+    unmasked_firms_count: number;
+    registry_enriched_firms_count: number;
+    ceiling_snipers_count: number;
+    ceiling_snipers_eur: number;
+    engineering_loophole_count: number;
+    engineering_loophole_eur: number;
+    engineering_single_bid_pct: number;
+    engineering_avg_ceiling_pct?: number | null;
+    capacity_anomalies_count: number;
+    direct_awards_count: number;
+    direct_awards_eur: number;
+  };
+  captured_authorities: CapturedAuthorityLead[];
+  unmasked_groups: UnmaskedCorporateGroup[];
+  ceiling_snipers: CeilingSniperLead[];
+  engineering_loophole: EngineeringLoopholeLead[];
+  capacity_anomalies: CapacityAnomalyLead[];
+  direct_awards: DirectAwardLead[];
+  annex_clusters: AnnexClusterLead[];
 }
 
 export interface DataIndex {
