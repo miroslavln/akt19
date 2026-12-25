@@ -247,6 +247,10 @@ def main() -> int:
 
     import gzip
 
+    from .build_chronology import build_chronology
+
+    asyncio.run(build_chronology(out / "chronology.json"))
+
     raw = (out / "index.json").read_bytes()
     print(
         f"[build] wrote {len(rows)} contracts -> {out} "

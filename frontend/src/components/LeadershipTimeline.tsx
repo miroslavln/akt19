@@ -2,420 +2,427 @@
 
 import React, { useMemo, useState } from "react";
 import { formatMoney, LABELS } from "@/lib/i18n";
-import { C, riskColor, RISK_SCALE } from "@/lib/palette";
-import { Lang, Official, ProjectRow } from "@/lib/types";
+import { C, RISK_SCALE } from "@/lib/palette";
+import { ChronologyData, ChronologyYearBucket, Lang } from "@/lib/types";
 import { SectionHead, Segmented, Swatch } from "@/components/ui";
 
 interface Props {
-  rows: ProjectRow[];
-  officials: Record<string, Official>;
+  chronology: ChronologyData | null;
+  selectedOblast: string | null;
   selectedOfficialId: string | null;
+  liveOfficialIds: Set<string>;
   onSelectOfficial: (id: string | null) => void;
-  onSelectProject: (row: ProjectRow) => void;
   lang: Lang;
 }
 
-type RoleFilter = "pm" | "mayor" | "all";
-type SortMode = "count" | "flagged_pct" | "spend";
+type MetricMode = "count" | "spend";
 
-const MS_DAY = 86_400_000;
 const parseDate = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
 
-interface LaneData {
-  official: Official;
-  projects: ProjectRow[];
-  count: number;
-  flaggedCount: number;
-  criticalCount: number;
-  flaggedPct: number;
-  spendEur: number;
-  spanStartMs: number;
-  spanEndMs: number;
-}
-
-function shortMonth(ts: number, lang: Lang) {
-  const d = new Date(ts);
+function formatShortTermDate(iso: string | null, lang: Lang): string {
+  if (!iso) return lang === "bg" ? "днес" : "present";
+  const [y, m] = iso.slice(0, 10).split("-");
   const bg = ["яну", "фев", "мар", "апр", "май", "юни", "юли", "авг", "сеп", "окт", "ное", "дек"];
   const en = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const m = (lang === "bg" ? bg : en)[d.getUTCMonth()];
-  const y = String(d.getUTCFullYear()).slice(2);
-  return `${m} ’${y}`;
-}
-
-function shortDate(iso: string | null | undefined, lang: Lang) {
-  if (!iso) return "—";
-  const [y, m, d] = iso.slice(0, 10).split("-");
-  return lang === "bg" ? `${d}.${m}.${y}` : `${y}-${m}-${d}`;
+  const idx = Math.max(0, Math.min(11, Number(m) - 1));
+  return `${(lang === "bg" ? bg : en)[idx]} ${y}`;
 }
 
 export default function LeadershipTimeline({
-  rows,
-  officials,
+  chronology,
+  selectedOblast,
   selectedOfficialId,
+  liveOfficialIds,
   onSelectOfficial,
-  onSelectProject,
   lang,
 }: Props) {
-  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
-  const [sortMode, setSortMode] = useState<SortMode>("count");
-  const [showAllMayors, setShowAllMayors] = useState(false);
-  const [hovered, setHovered] = useState<{ row: ProjectRow; xPct: number; laneIdx: number } | null>(null);
+  const [manualScope, setManualScope] = useState<string | null>(null);
+  const [metric, setMetric] = useState<MetricMode>("count");
+  const [hoveredYear, setHoveredYear] = useState<number | null>(null);
   const t = LABELS[lang];
   const bg = lang === "bg";
 
-  // Global time domain across all dated rows
-  const { minMs, maxMs, ticks } = useMemo(() => {
-    let min = Infinity;
-    let max = -Infinity;
-    for (const r of rows) {
-      if (!r.publication_date) continue;
-      const ms = parseDate(r.publication_date);
-      if (Number.isFinite(ms)) {
-        if (ms < min) min = ms;
-        if (ms > max) max = ms;
-      }
-    }
-    if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) {
-      max = Date.UTC(2026, 11, 24);
-      min = max - 365 * MS_DAY;
-    }
-    // Snap to nice start/end month ticks
-    const startD = new Date(min);
-    const tickList: number[] = [];
-    let cur = Date.UTC(startD.getUTCFullYear(), startD.getUTCMonth() + (startD.getUTCDate() > 12 ? 1 : 0), 1);
-    while (cur <= max) {
-      tickList.push(cur);
-      const cd = new Date(cur);
-      cur = Date.UTC(cd.getUTCFullYear(), cd.getUTCMonth() + 1, 1);
-    }
-    return { minMs: min, maxMs: max, ticks: tickList };
-  }, [rows]);
+  // Sync automatically when user clicks an oblast on the map (unless they manually picked another scope)
+  const scopeKey = useMemo(() => {
+    if (!chronology) return "national";
+    if (selectedOblast && chronology.scopes[selectedOblast] && !manualScope) return selectedOblast;
+    if (manualScope && chronology.scopes[manualScope]) return manualScope;
+    return "national";
+  }, [chronology, selectedOblast, manualScope]);
 
-  const spanTotal = Math.max(MS_DAY, maxMs - minMs);
-  const toPct = (ms: number) => Math.max(0, Math.min(100, ((ms - minMs) / spanTotal) * 100));
+  // Reset manual override when map selection changes
+  const [lastOblast, setLastOblast] = useState<string | null>(selectedOblast);
+  if (lastOblast !== selectedOblast) {
+    setLastOblast(selectedOblast);
+    setManualScope(null);
+  }
 
-  // Build lanes (one per official)
-  const lanes = useMemo<LaneData[]>(() => {
-    const groups = new Map<string, ProjectRow[]>();
-    for (const r of rows) {
-      if (!r.official_id || !r.publication_date) continue;
-      const off = officials[r.official_id];
-      if (!off) continue;
-      if (roleFilter !== "all" && off.role !== roleFilter) continue;
-      const arr = groups.get(r.official_id);
-      if (arr) arr.push(r);
-      else groups.set(r.official_id, [r]);
-    }
+  const scopeOptions = useMemo(() => {
+    if (!chronology) return [];
+    const entries = Object.entries(chronology.scopes);
+    const nat = entries.filter(([k]) => k === "national");
+    const cities = entries
+      .filter(([k, s]) => k !== "national" && s.total > 0)
+      .sort((a, b) => b[1].total - a[1].total);
+    return [...nat, ...cities];
+  }, [chronology]);
 
-    const list: LaneData[] = [];
-    for (const [id, listRows] of groups.entries()) {
-      const off = officials[id];
-      const flaggedCount = listRows.filter((p) => p.risk_score >= 40).length;
-      const criticalCount = listRows.filter((p) => p.risk_score >= 65).length;
-      const spendEur = listRows.reduce(
-        (acc, p) => acc + (p.notice_type === "modification" || p.effective_value_eur > 2_000_000_000 ? 0 : p.effective_value_eur),
-        0
-      );
-      const sMs = Math.max(minMs, parseDate(off.start));
-      const eMs = off.end ? Math.min(maxMs, parseDate(off.end)) : maxMs;
-      // Sort projects chronologically then risk descending so critical bars read cleanly on top
-      const sorted = [...listRows].sort((a, b) => (a.publication_date || "").localeCompare(b.publication_date || "") || a.risk_score - b.risk_score);
-      list.push({
+  if (!chronology || !chronology.scopes[scopeKey]) return null;
+
+  const scope = chronology.scopes[scopeKey];
+  const years = chronology.years;
+  const startMs = parseDate(chronology.start_date);
+  const endMs = parseDate(chronology.end_date);
+  const totalMs = Math.max(1, endMs - startMs);
+  const toPct = (ms: number) => Math.max(0, Math.min(100, ((ms - startMs) / totalMs) * 100));
+
+  const bucketTotal = (b: ChronologyYearBucket) =>
+    metric === "count"
+      ? b.low + b.medium + b.high + b.critical
+      : b.spend_low + b.spend_medium + b.spend_high + b.spend_critical;
+
+  const maxY = Math.max(1, ...scope.years.map(bucketTotal));
+  // Round nice Y-axis ceiling
+  const niceMax = (() => {
+    const exp = Math.pow(10, Math.floor(Math.log10(maxY)));
+    const frac = maxY / exp;
+    const step = frac <= 1.2 ? 1.2 : frac <= 1.5 ? 1.5 : frac <= 2 ? 2 : frac <= 3 ? 3 : frac <= 5 ? 5 : frac <= 8 ? 8 : 10;
+    return Math.ceil(step * exp);
+  })();
+
+  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(niceMax * r));
+
+  // Filter tenures overlapping [start_date, end_date] and assign stagger rows so short PM terms never overlap
+  const visibleTenures = scope.tenures
+    .map((off) => {
+      const rawStart = parseDate(off.start);
+      const rawEnd = off.end ? parseDate(off.end) : endMs;
+      if (rawEnd < startMs || rawStart > endMs) return null;
+      const clampedStart = Math.max(startMs, rawStart);
+      const clampedEnd = Math.min(endMs, rawEnd);
+      const leftPct = toPct(clampedStart);
+      const rightPct = toPct(clampedEnd);
+      return {
         official: off,
-        projects: sorted,
-        count: listRows.length,
-        flaggedCount,
-        criticalCount,
-        flaggedPct: listRows.length ? Math.round((flaggedCount / listRows.length) * 100) : 0,
-        spendEur,
-        spanStartMs: sMs,
-        spanEndMs: Math.max(sMs + MS_DAY, eMs),
-      });
+        leftPct,
+        widthPct: Math.max(0.8, rightPct - leftPct),
+        startsBeforeWindow: rawStart < startMs,
+        isOngoing: !off.end,
+      };
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null);
+
+  // Assign each tenure to the lowest non-overlapping row (taking label width into account for short terms)
+  const laneRows: { endPct: number }[] = [];
+  const placedTenures = visibleTenures.map((item) => {
+    const labelFootprint = Math.max(item.widthPct, 17);
+    let rowIdx = laneRows.findIndex((r) => r.endPct <= item.leftPct + 0.5);
+    if (rowIdx === -1) {
+      rowIdx = laneRows.length;
+      laneRows.push({ endPct: item.leftPct + labelFootprint });
+    } else {
+      laneRows[rowIdx].endPct = Math.max(laneRows[rowIdx].endPct, item.leftPct + labelFootprint);
     }
+    return { ...item, rowIdx };
+  });
 
-    // Separate PMs (always chronological at the top when viewing "all" or "pm") and mayors (sorted by user metric)
-    const pms = list.filter((l) => l.official.role === "pm").sort((a, b) => a.official.start.localeCompare(b.official.start));
-    const mayors = list.filter((l) => l.official.role === "mayor").sort((a, b) => {
-      if (sortMode === "flagged_pct") return b.flaggedPct - a.flaggedPct || b.count - a.count;
-      if (sortMode === "spend") return b.spendEur - a.spendEur || b.count - a.count;
-      return b.count - a.count || b.flaggedPct - a.flaggedPct;
-    });
+  // Distinct handoff dates strictly inside the chart window for vertical dashed reference lines
+  const handoffPcts = visibleTenures
+    .map((tItem) => tItem.leftPct)
+    .filter((p) => p > 1 && p < 99);
 
-    if (roleFilter === "pm") return pms;
-    const cappedMayors = showAllMayors ? mayors : mayors.slice(0, roleFilter === "all" ? 10 : 16);
-    // Keep selected official visible even if outside top slice
-    if (selectedOfficialId && !cappedMayors.some((m) => m.official.id === selectedOfficialId) && !pms.some((p) => p.official.id === selectedOfficialId)) {
-      const sel = mayors.find((m) => m.official.id === selectedOfficialId);
-      if (sel) cappedMayors.unshift(sel);
-    }
-    return [...pms, ...cappedMayors];
-  }, [rows, officials, roleFilter, sortMode, showAllMayors, selectedOfficialId, minMs, maxMs]);
-
-  const totalMayorsAvailable = useMemo(() => {
-    const ids = new Set<string>();
-    for (const r of rows) {
-      if (r.official_id && officials[r.official_id]?.role === "mayor") ids.add(r.official_id);
-    }
-    return ids.size;
-  }, [rows, officials]);
-
-  if (!Object.keys(officials).length || !rows.length) return null;
+  const hoveredBucket = hoveredYear != null ? scope.years.find((y) => y.year === hoveredYear) || null : null;
 
   return (
     <section className="py-12 border-b border-rule">
       <SectionHead
-        eyebrow={`04 — ${bg ? "Хронология" : "Timeline"}`}
-        title={bg ? "Отговорност във времето" : "Who was in charge"}
+        eyebrow={`04 — ${bg ? "Хронология" : "Chronology"} · ${years[0]}–${years[years.length - 1]}`}
+        title={
+          bg
+            ? `Проекти по години и отговорни лица (${scope.label_bg})`
+            : `Projects by year & official in charge (${scope.label_en})`
+        }
         note={
           bg
-            ? "Всяка лента показва мандата на премиера (държавни поръчки) или кмета (общински и областни); всяка чертичка е поръчка, оцветена по ниво на риск."
-            : "Each span shows the tenure of the Prime Minister (national) or Mayor (municipal & provincial); each bar is a contract coloured by fraud suspicion."
+            ? "По оста X са годините, по оста Y — съставният обем на всички поръчки по ниво на риск; отдолу е показан мандатът на премиера или кмета (начало и край)."
+            : "X-axis shows each year, Y-axis shows the composite of all contracts coloured by fraud suspicion; directly below are the officials in charge with term start and end dates."
         }
         right={
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center gap-5">
+            <select
+              value={scopeKey}
+              onChange={(e) => setManualScope(e.target.value)}
+              className="field !w-[230px] !h-8 !text-[12.5px]"
+              aria-label={bg ? "Избери ниво или град" : "Select national or city"}
+            >
+              {scopeOptions.map(([key, sc]) => (
+                <option key={key} value={key}>
+                  {bg ? sc.label_bg : sc.label_en} ({sc.total.toLocaleString("bg-BG")})
+                </option>
+              ))}
+            </select>
+            <span className="w-px h-4 bg-rule-strong hidden sm:block" />
             <Segmented
-              value={roleFilter}
-              onChange={setRoleFilter}
+              value={metric}
+              onChange={setMetric}
               options={[
-                { id: "all", label: bg ? "Всички" : "All" },
-                { id: "pm", label: bg ? "Премиери" : "PMs" },
-                { id: "mayor", label: bg ? "Кметове" : "Mayors" },
+                { id: "count", label: bg ? "Брой поръчки" : "Contracts" },
+                { id: "spend", label: bg ? "Стойност €" : "Spend €" },
               ]}
             />
-            {roleFilter !== "pm" && (
-              <>
-                <span className="w-px h-4 bg-rule-strong hidden sm:block" />
-                <select
-                  value={sortMode}
-                  onChange={(e) => setSortMode(e.target.value as SortMode)}
-                  className="field !w-[165px] !h-7 !text-[12px]"
-                  aria-label="Sort timeline"
-                >
-                  <option value="count">{bg ? "Най-много поръчки" : "Most contracts"}</option>
-                  <option value="flagged_pct">{bg ? "Най-висок % риск" : "Highest risk %"}</option>
-                  <option value="spend">{bg ? "Най-голям бюджет" : "Largest spend"}</option>
-                </select>
-              </>
-            )}
           </div>
         }
       />
 
-      {/* Timeline axis header */}
-      <div className="bg-surface border border-rule">
-        <div className="grid grid-cols-[190px_minmax(0,1fr)] md:grid-cols-[240px_minmax(0,1fr)_96px] border-b border-ink text-[10.5px] text-muted">
-          <div className="eyebrow py-2.5 pl-4 pr-3">{bg ? "Лице на поста" : "Official in charge"}</div>
-          <div className="relative h-8 border-l border-rule">
-            {ticks.map((ts, idx) => {
-              const left = toPct(ts);
-              if (left < 2 || left > 96) return null;
+      <div className="bg-surface border border-rule p-5 sm:p-6">
+        {/* Upper chart area: Y-axis + Composite stacked columns per year */}
+        <div className="grid grid-cols-[62px_minmax(0,1fr)] gap-x-3 pt-7">
+          {/* Y-axis labels */}
+          <div className="relative h-[240px] text-[10.5px] text-muted tnum select-none">
+            {yTicks.map((val) => {
+              const bottomPct = (val / niceMax) * 100;
               return (
-                <div
-                  key={ts}
-                  className="absolute top-0 bottom-0 flex items-center"
-                  style={{ left: `${left}%` }}
+                <span
+                  key={val}
+                  className="absolute right-1 whitespace-nowrap"
+                  style={{ bottom: `calc(${bottomPct}% - 6px)` }}
                 >
-                  <span className="w-px h-2 bg-rule-strong absolute bottom-0" />
-                  <span
-                    className={`tnum whitespace-nowrap text-[10px] ${
-                      idx % 2 === 0 ? "block" : "hidden sm:block"
-                    }`}
-                    style={{ transform: "translateX(-50%)" }}
+                  {metric === "count" ? val.toLocaleString("bg-BG") : formatMoney(val, true)}
+                </span>
+              );
+            })}
+          </div>
+
+          {/* Plot canvas */}
+          <div className="relative h-[240px] border-b border-ink">
+            {/* Horizontal Y gridlines */}
+            {yTicks.slice(1).map((val) => (
+              <div
+                key={val}
+                className="absolute left-0 right-0 border-t border-rule/80 pointer-events-none"
+                style={{ bottom: `${(val / niceMax) * 100}%` }}
+              />
+            ))}
+
+            {/* Vertical leadership handoff dashed lines */}
+            {handoffPcts.map((pct, i) => (
+              <div
+                key={`h-${i}`}
+                className="absolute top-0 bottom-0 border-l border-dashed border-ink/25 pointer-events-none"
+                style={{ left: `${pct}%` }}
+              />
+            ))}
+
+            {/* Yearly composite stacked columns */}
+            <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${years.length}, minmax(0, 1fr))` }}>
+              {scope.years.map((b) => {
+                const tot = bucketTotal(b);
+                const flaggedCnt = b.high + b.critical;
+                const totalCnt = b.low + b.medium + b.high + b.critical;
+                const flaggedPct = totalCnt > 0 ? Math.round((flaggedCnt / totalCnt) * 100) : 0;
+
+                const segs =
+                  metric === "count"
+                    ? [
+                        { key: "low", val: b.low, color: RISK_SCALE[1] },
+                        { key: "medium", val: b.medium, color: RISK_SCALE[2] },
+                        { key: "high", val: b.high, color: RISK_SCALE[3] },
+                        { key: "critical", val: b.critical, color: RISK_SCALE[4] },
+                      ]
+                    : [
+                        { key: "low", val: b.spend_low, color: RISK_SCALE[1] },
+                        { key: "medium", val: b.spend_medium, color: RISK_SCALE[2] },
+                        { key: "high", val: b.spend_high, color: RISK_SCALE[3] },
+                        { key: "critical", val: b.spend_critical, color: RISK_SCALE[4] },
+                      ];
+
+                const colH = (tot / niceMax) * 100;
+                const isHov = hoveredYear === b.year;
+
+                return (
+                  <div
+                    key={b.year}
+                    onMouseEnter={() => setHoveredYear(b.year)}
+                    onMouseLeave={() => setHoveredYear(null)}
+                    className="relative h-full cursor-default group"
                   >
-                    {shortMonth(ts, lang)}
+                    {/* Stacked composite bar anchored strictly to Y-axis scale (bottom=low -> top=critical) */}
+                    <div
+                      className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[72%] max-w-[84px] flex flex-col-reverse overflow-hidden transition-opacity"
+                      style={{
+                        height: `${Math.max(tot > 0 ? 1.5 : 0, colH)}%`,
+                        opacity: hoveredYear && !isHov ? 0.55 : 1,
+                        outline: isHov ? `1.5px solid ${C.ink}` : "none",
+                        outlineOffset: 1,
+                      }}
+                    >
+                      {segs.map((s) =>
+                        s.val > 0 ? (
+                          <div
+                            key={s.key}
+                            style={{
+                              height: `${(s.val / Math.max(1, tot)) * 100}%`,
+                              background: s.color,
+                            }}
+                          />
+                        ) : null
+                      )}
+                    </div>
+
+                    {/* Value + flagged % caption floating cleanly just above bar top */}
+                    {tot > 0 && (
+                      <div
+                        className="absolute left-0 right-0 text-center tnum leading-tight pointer-events-none transition-opacity"
+                        style={{
+                          bottom: `calc(${Math.min(100, Math.max(2, colH))}% + 5px)`,
+                          opacity: hoveredYear && !isHov ? 0.45 : 1,
+                        }}
+                      >
+                        <div className="text-[12px] font-medium text-ink">
+                          {metric === "count" ? tot.toLocaleString("bg-BG") : formatMoney(tot, true)}
+                        </div>
+                        {flaggedCnt > 0 && (
+                          <div className="text-[10px]" style={{ color: RISK_SCALE[4] }}>
+                            {flaggedPct}% {bg ? "риск" : "risk"}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Hover detail card */}
+            {hoveredBucket && (
+              <div className="absolute top-2 right-2 z-20 bg-surface/95 backdrop-blur-sm border border-ink px-3.5 py-2.5 text-[11.5px] w-[235px] pointer-events-none fade-in">
+                <div className="eyebrow flex justify-between">
+                  <span>{hoveredBucket.year}</span>
+                  <span className="tnum normal-case text-ink font-medium">
+                    {(hoveredBucket.low + hoveredBucket.medium + hoveredBucket.high + hoveredBucket.critical).toLocaleString("bg-BG")}{" "}
+                    {t.projectsWord}
                   </span>
+                </div>
+                <dl className="mt-2 space-y-1 tnum">
+                  {[
+                    { lbl: t.critical, c: RISK_SCALE[4], n: hoveredBucket.critical, s: hoveredBucket.spend_critical },
+                    { lbl: t.high, c: RISK_SCALE[3], n: hoveredBucket.high, s: hoveredBucket.spend_high },
+                    { lbl: t.medium, c: RISK_SCALE[2], n: hoveredBucket.medium, s: hoveredBucket.spend_medium },
+                    { lbl: t.low, c: RISK_SCALE[1], n: hoveredBucket.low, s: hoveredBucket.spend_low },
+                  ].map((r) => (
+                    <div key={r.lbl} className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-ink-2">
+                        <span className="w-2 h-2 inline-block" style={{ background: r.c }} />
+                        {r.lbl}
+                      </span>
+                      <span>
+                        {r.n} <span className="text-muted">· {formatMoney(r.s, true)}</span>
+                      </span>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* X-axis Year Labels */}
+        <div className="grid grid-cols-[62px_minmax(0,1fr)] gap-x-3 mt-1.5">
+          <div className="eyebrow text-right pr-1 pt-0.5">{bg ? "Година" : "Year"}</div>
+          <div className="grid" style={{ gridTemplateColumns: `repeat(${years.length}, minmax(0, 1fr))` }}>
+            {years.map((yr) => (
+              <div key={yr} className="text-center text-[12px] font-medium tnum text-ink">
+                {yr}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Directly underneath the X-axis: Officials in charge with Start & Finish spans */}
+        <div className="grid grid-cols-[62px_minmax(0,1fr)] gap-x-3 mt-5 pt-4 border-t border-rule">
+          <div className="eyebrow text-right pr-1 pt-1 leading-tight">
+            {scope.role === "pm" ? (bg ? "Премиер" : "PM") : bg ? "Кмет" : "Mayor"}
+          </div>
+
+          <div className="space-y-2.5">
+            {Array.from({ length: Math.max(1, laneRows.length) }).map((_, rIdx) => {
+              const rowItems = placedTenures.filter((pt) => pt.rowIdx === rIdx);
+              return (
+                <div key={rIdx} className="relative h-[50px]">
+                  {/* Faint year boundaries to visually align with the columns above */}
+                  {years.slice(1).map((yr, i) => (
+                    <div
+                      key={yr}
+                      className="absolute top-0 bottom-0 border-l border-rule/55 pointer-events-none"
+                      style={{ left: `${((i + 1) / years.length) * 100}%` }}
+                    />
+                  ))}
+
+                  {rowItems.map(({ official, leftPct, widthPct, startsBeforeWindow, isOngoing }) => {
+                    const isSelected = selectedOfficialId === official.id;
+                    const canFilter = liveOfficialIds.has(official.id);
+                    const startLbl = formatShortTermDate(official.start, lang);
+                    const endLbl = formatShortTermDate(official.end, lang);
+
+                    return (
+                      <div
+                        key={official.id}
+                        className="absolute top-0 bottom-0 flex flex-col justify-start"
+                        style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                      >
+                        {/* Tenure span bar with explicit start & finish caps */}
+                        <div
+                          className="relative h-2.5 w-full"
+                          style={{
+                            background: isSelected ? C.accentSoft : "#eae7df",
+                            borderLeft: startsBeforeWindow ? `1px dashed ${C.muted}` : `2px solid ${isSelected ? C.accent : C.ink}`,
+                            borderRight: isOngoing ? `1px dashed ${C.muted}` : `2px solid ${isSelected ? C.accent : C.ink}`,
+                          }}
+                        />
+
+                        {/* Official Name + Start → Finish Dates */}
+                        <button
+                          type="button"
+                          disabled={!canFilter}
+                          onClick={() => canFilter && onSelectOfficial(isSelected ? null : official.id)}
+                          className={`mt-1 text-left leading-tight whitespace-nowrap ${
+                            canFilter ? "cursor-pointer group" : "cursor-default"
+                          }`}
+                          title={`${bg ? official.name_bg : official.name_en} (${bg ? official.party_bg : official.party_en}): ${startLbl} – ${endLbl}`}
+                        >
+                          <div
+                            className={`text-[12px] font-medium ${canFilter ? "group-hover:underline underline-offset-4" : ""}`}
+                            style={{ color: isSelected ? C.accent : C.ink }}
+                          >
+                            {bg ? official.name_bg : official.name_en}
+                          </div>
+                          <div className="text-[10.5px] text-muted tnum">
+                            {startLbl} → {endLbl}
+                          </div>
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               );
             })}
           </div>
-          <div className="hidden md:block eyebrow py-2.5 pr-4 text-right">{bg ? "Поръчки" : "Contracts"}</div>
-        </div>
-
-        {/* Lanes */}
-        <div className="divide-y divide-rule">
-          {lanes.map((lane, laneIdx) => {
-            const { official } = lane;
-            const isSelected = selectedOfficialId === official.id;
-            const isPm = official.role === "pm";
-            const showDivider = laneIdx > 0 && lanes[laneIdx - 1].official.role === "pm" && official.role === "mayor";
-
-            const spanLeft = toPct(lane.spanStartMs);
-            const spanWidth = Math.max(0.8, toPct(lane.spanEndMs) - spanLeft);
-
-            // Group bars into 4-day buckets only for vertical stacking height calculation while keeping exact x date
-            const bucketCounts = new Map<number, number>();
-            const bars = lane.projects.map((p) => {
-              const ms = parseDate(p.publication_date!);
-              const b = Math.round(ms / (3 * MS_DAY));
-              const slot = bucketCounts.get(b) || 0;
-              bucketCounts.set(b, slot + 1);
-              return { p, xPct: toPct(ms), slot };
-            });
-
-            const maxSlot = Math.max(1, ...bars.map((b) => b.slot + 1));
-            // Compute crisp lane height so bars stay readable and uncramped
-            const laneH = isPm ? 46 : Math.min(44, Math.max(30, maxSlot * 3 + 18));
-
-            return (
-              <React.Fragment key={official.id}>
-                {showDivider && (
-                  <div className="bg-paper px-4 py-1.5 border-y border-rule text-[10px] eyebrow flex justify-between">
-                    <span>{bg ? "Местна и областна власт · Кметове" : "Local & provincial · Mayors"}</span>
-                    <span>{bg ? "Мандат 2023–2027 г." : "2023–2027 term"}</span>
-                  </div>
-                )}
-                <div
-                  className={`grid grid-cols-[190px_minmax(0,1fr)] md:grid-cols-[240px_minmax(0,1fr)_96px] items-stretch transition-colors ${
-                    isSelected ? "bg-paper" : "hover:bg-paper/60"
-                  }`}
-                >
-                  {/* Official label */}
-                  <button
-                    onClick={() => onSelectOfficial(isSelected ? null : official.id)}
-                    className="text-left py-2.5 pl-4 pr-3 flex flex-col justify-center min-w-0 group"
-                  >
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span
-                        className="text-[12.5px] font-medium truncate group-hover:underline underline-offset-4"
-                        style={{ color: isSelected ? C.accent : C.ink }}
-                      >
-                        {bg ? official.name_bg : official.name_en}
-                      </span>
-                    </div>
-                    <div className="text-[10.5px] text-muted truncate mt-0.5">
-                      {isPm ? (bg ? "Премиер" : "PM") : bg ? official.city_bg : official.city_en}
-                      <span className="mx-1 text-faint">·</span>
-                      <span>{bg ? official.party_bg : official.party_en}</span>
-                    </div>
-                  </button>
-
-                  {/* Timeline span + project bars */}
-                  <div className="relative border-l border-rule" style={{ height: laneH }}>
-                    {/* Vertical month gridlines */}
-                    {ticks.map((ts) => (
-                      <div
-                        key={ts}
-                        className="absolute top-0 bottom-0 w-px bg-rule/55 pointer-events-none"
-                        style={{ left: `${toPct(ts)}%` }}
-                      />
-                    ))}
-
-                    {/* Person tenure span band */}
-                    <div
-                      className="absolute top-1.5 bottom-1.5 pointer-events-none"
-                      style={{
-                        left: `${spanLeft}%`,
-                        width: `${spanWidth}%`,
-                        background: isPm ? "rgba(20, 20, 20, 0.055)" : "rgba(20, 20, 20, 0.03)",
-                        borderLeft: `1.5px solid ${C.ink}`,
-                        borderRight: official.end ? `1.5px solid ${C.ink}` : `1px dashed ${C.ruleStrong}`,
-                      }}
-                    />
-
-                    {/* Project bars color-coded by fraud suspicion */}
-                    {bars.map(({ p, xPct, slot }) => {
-                      const isHov = hovered?.row.external_id === p.external_id;
-                      const barColor = riskColor(p.risk_score);
-                      const barH = isPm
-                        ? Math.min(laneH - 14, Math.max(8, Math.round(6 + (p.risk_score / 100) * 26)))
-                        : Math.min(laneH - 12, Math.max(7, Math.round(6 + (p.risk_score / 100) * 22)));
-                      // Small horizontal jitter if stacked high
-                      const jitter = slot > 0 ? ((slot % 3) - 1) * 0.14 : 0;
-
-                      return (
-                        <button
-                          key={p.external_id}
-                          type="button"
-                          onClick={() => onSelectProject(p)}
-                          onMouseEnter={() => setHovered({ row: p, xPct, laneIdx })}
-                          onMouseLeave={() => setHovered(null)}
-                          aria-label={p.title_bg}
-                          className="absolute bottom-2 cursor-pointer transition-transform focus:outline-none"
-                          style={{
-                            left: `${Math.max(0.2, Math.min(99.6, xPct + jitter))}%`,
-                            width: isHov ? 5 : p.risk_score >= 65 ? 3.5 : 2.5,
-                            height: isHov ? Math.min(laneH - 6, barH + 5) : barH,
-                            background: isHov ? C.ink : barColor,
-                            transform: "translateX(-50%)",
-                            zIndex: isHov ? 20 : p.risk_score >= 65 ? 5 : 2,
-                            opacity: isHov ? 1 : p.risk_score >= 40 ? 0.92 : 0.72,
-                          }}
-                        />
-                      );
-                    })}
-
-                    {/* Floating tooltip anchored to hovered bar */}
-                    {hovered && hovered.laneIdx === laneIdx && (
-                      <div
-                        className="absolute z-30 pointer-events-none bg-surface border border-ink px-3 py-2.5 shadow-sm w-[270px] fade-in"
-                        style={{
-                          bottom: laneH + 4,
-                          left: hovered.xPct > 65 ? undefined : `${Math.max(0, hovered.xPct)}%`,
-                          right: hovered.xPct > 65 ? `${Math.max(0, 100 - hovered.xPct)}%` : undefined,
-                        }}
-                      >
-                        <div className="eyebrow flex items-center justify-between gap-2">
-                          <span className="tnum normal-case tracking-normal">{shortDate(hovered.row.publication_date, lang)}</span>
-                          <span className="tnum font-medium" style={{ color: riskColor(hovered.row.risk_score) }}>
-                            {hovered.row.risk_score}/100
-                          </span>
-                        </div>
-                        <div className="text-[12px] font-medium leading-snug mt-1 line-clamp-2 text-ink">
-                          {hovered.row.title_bg}
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] text-muted mt-1.5 tnum">
-                          <span className="truncate pr-2">{hovered.row.buyer_name}</span>
-                          <span className="text-ink shrink-0">{formatMoney(hovered.row.effective_value_eur, true)}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Right summary metric */}
-                  <div className="hidden md:flex flex-col justify-center items-end pr-4 py-2 text-right tnum">
-                    <div className="text-[13px] font-medium text-ink">
-                      {lane.count}
-                      {lane.flaggedCount > 0 && (
-                        <span className="text-[11px] ml-1.5" style={{ color: RISK_SCALE[4] }}>
-                          {lane.flaggedPct}%
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-[10.5px] text-muted">{formatMoney(lane.spendEur, true)}</div>
-                  </div>
-                </div>
-              </React.Fragment>
-            );
-          })}
         </div>
       </div>
 
-      {/* Footer legend & expand toggle */}
+      {/* Legend */}
       <div className="flex flex-wrap items-center justify-between gap-4 mt-3">
         <div className="flex flex-wrap items-center gap-4">
           <Swatch color={RISK_SCALE[1]} label={t.low} />
           <Swatch color={RISK_SCALE[2]} label={t.medium} />
           <Swatch color={RISK_SCALE[3]} label={t.high} />
           <Swatch color={RISK_SCALE[4]} label={t.critical} />
-          <span className="text-[11px] text-muted">
-            {bg ? "Кликнете чертичка за детайли или име за филтър" : "Click any bar for details or a name to filter"}
-          </span>
         </div>
-
-        {roleFilter !== "pm" && totalMayorsAvailable > (roleFilter === "all" ? 10 : 16) && (
-          <button
-            onClick={() => setShowAllMayors((v) => !v)}
-            className="text-[12px] text-ink underline underline-offset-4 hover:text-accent transition-colors"
-          >
-            {showAllMayors
-              ? bg
-                ? "Покажи по-малко"
-                : "Show fewer"
-              : bg
-              ? `Покажи всички ${totalMayorsAvailable} кметове`
-              : `Show all ${totalMayorsAvailable} mayors`}
-          </button>
-        )}
+        <span className="text-[11px] text-muted tnum">
+          {bg
+            ? `Общо ${chronology.total_notices.toLocaleString("bg-BG")} обявления (${years[0]}–${years[years.length - 1]}) · кликнете действащо лице за филтър в регистъра`
+            : `Total ${chronology.total_notices.toLocaleString("en-GB")} notices (${years[0]}–${years[years.length - 1]}) · click a recent official to filter the register`}
+        </span>
       </div>
     </section>
   );

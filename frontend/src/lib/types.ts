@@ -158,6 +158,36 @@ export interface ProjectDetail {
   kss: KssSummary | null;
 }
 
+export interface ChronologyYearBucket {
+  year: number;
+  low: number;
+  medium: number;
+  high: number;
+  critical: number;
+  spend_low: number;
+  spend_medium: number;
+  spend_high: number;
+  spend_critical: number;
+}
+
+export interface ChronologyScope {
+  label_bg: string;
+  label_en: string;
+  role: "pm" | "mayor";
+  total: number;
+  tenures: Official[];
+  years: ChronologyYearBucket[];
+}
+
+export interface ChronologyData {
+  generated_at: string;
+  years: number[];
+  start_date: string;
+  end_date: string;
+  total_notices: number;
+  scopes: Record<string, ChronologyScope>;
+}
+
 export interface DataIndex {
   generated_at: string;
   demo: boolean;

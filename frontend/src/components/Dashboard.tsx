@@ -6,10 +6,10 @@ import LeadershipTimeline from "@/components/LeadershipTimeline";
 import ProjectAuditDrawer from "@/components/ProjectAuditDrawer";
 import AboutDataModal from "@/components/AboutDataModal";
 import { ScoreBar, SectionHead, Segmented } from "@/components/ui";
-import { computeOblastStats, computeOverview, filterRows, loadIndex } from "@/lib/data";
+import { computeOblastStats, computeOverview, filterRows, loadChronology, loadIndex } from "@/lib/data";
 import { formatMoney, getCategoryLabel, getGovernanceLabel, LABELS, moneyParts } from "@/lib/i18n";
 import { C, riskTextColor, RISK_SCALE, severityColor } from "@/lib/palette";
-import { DataIndex, Lang, OblastStat, OverviewData, ProjectRow } from "@/lib/types";
+import { ChronologyData, DataIndex, Lang, OblastStat, OverviewData, ProjectRow } from "@/lib/types";
 
 type DrawerTab = "overview" | "kss";
 
@@ -57,6 +57,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   const [index, setIndex] = useState<DataIndex | null>(null);
+  const [chronology, setChronology] = useState<ChronologyData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeRow, setActiveRow] = useState<ProjectRow | null>(null);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("overview");
@@ -69,6 +70,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
     loadIndex()
       .then((d) => alive && setIndex(d))
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : "Failed to load data"));
+    loadChronology().then((c) => alive && setChronology(c));
     return () => {
       alive = false;
     };
@@ -116,6 +118,14 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
     () => (all ? [...filtered].sort((a, b) => b.risk_score - a.risk_score).slice(0, MAX_PINS) : []),
     [all, filtered]
   );
+
+  const liveOfficialIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const p of index?.projects ?? []) {
+      if (p.official_id) ids.add(p.official_id);
+    }
+    return ids;
+  }, [index]);
 
   const totalCount = all ? filtered.length : initial?.total ?? 0;
   const meta = index ?? initial;
@@ -451,19 +461,15 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
           </aside>
         </section>
 
-        {/* ─────────────── Leadership timeline ─────────────── */}
-        {index && (
-          <LeadershipTimeline
-            rows={index.projects.filter(
-              (p) => (!governanceLevel || p.governance_level === governanceLevel) && (!selectedOblast || p.oblast_code === selectedOblast)
-            )}
-            officials={index.officials}
-            selectedOfficialId={officialFilter}
-            onSelectOfficial={setOfficialFilter}
-            onSelectProject={(p) => openRow(p, p.kss_overcharge_eur > 0 ? "kss" : "overview")}
-            lang={lang}
-          />
-        )}
+        {/* ─────────────── Leadership timeline (X=Year, Y=Composite, Officials below) ─────────────── */}
+        <LeadershipTimeline
+          chronology={chronology}
+          selectedOblast={selectedOblast}
+          selectedOfficialId={officialFilter}
+          liveOfficialIds={liveOfficialIds}
+          onSelectOfficial={setOfficialFilter}
+          lang={lang}
+        />
 
         {/* ─────────────── Authorities ─────────────── */}
         {overview && overview.top_flagged_authorities.length > 0 && (

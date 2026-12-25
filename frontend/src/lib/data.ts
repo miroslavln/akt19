@@ -1,4 +1,5 @@
 import {
+  ChronologyData,
   DataIndex,
   GovernanceBreakdown,
   KssCatalogEntry,
@@ -19,6 +20,16 @@ export async function loadIndex(): Promise<DataIndex> {
   const r = await fetch(dataUrl("index.json"));
   if (!r.ok) throw new Error(`Could not load data/index.json (${r.status})`);
   return hydrateIndex(await r.json());
+}
+
+export async function loadChronology(): Promise<ChronologyData | null> {
+  try {
+    const r = await fetch(dataUrl("chronology.json"));
+    if (!r.ok) return null;
+    return r.json();
+  } catch {
+    return null;
+  }
 }
 
 /** Shape of index.json on disk: columnar rows + shared lookups to keep the file small. */
