@@ -528,7 +528,7 @@ export default function Dashboard({ initial }: { initial: InitialData | null }) 
                     >
                       <td className="py-3 text-muted tnum">{String(i + 1).padStart(2, "0")}</td>
                       <td className="py-3 pr-4 font-medium">{a.buyer_name}</td>
-                      <td className="py-3 text-ink-2">{lang === "bg" ? a.oblast_name_bg : a.oblast_name_en}</td>
+                      <td className="py-3 pr-4 text-ink-2">{lang === "bg" ? a.oblast_name_bg : a.oblast_name_en}</td>
                       <td className="py-3 text-ink-2">{getGovernanceLabel(a.governance_level, lang)}</td>
                       <td className="py-3 text-right pl-6 tnum">
                         {a.flagged_count}

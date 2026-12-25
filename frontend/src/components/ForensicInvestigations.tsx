@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { SectionHead } from "@/components/ui";
-import { formatMoney, formatNumber, getGovernanceLabel, moneyParts } from "@/lib/i18n";
+import { formatMoney, formatNumber, getGovernanceLabel } from "@/lib/i18n";
 import { C, riskTextColor, RISK_SCALE } from "@/lib/palette";
 import { ForensicsData, Lang } from "@/lib/types";
 
@@ -18,6 +18,71 @@ interface Props {
 export function registryUrl(uic: string) {
   return `https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=${encodeURIComponent(uic)}`;
 }
+
+type PatternCopy = { title: string; what: string; why: string };
+
+const COPY: Record<ForensicTab, Record<Lang, PatternCopy>> = {
+  captured: {
+    bg: {
+      title: "Една фирма взима почти всичко",
+      what: "Възложители с поне 3 договора за строителство (общо над €1,2 млн.), при които една и съща фирма — сама или като участник в обединение — е спечелила над 55% от парите.",
+      why: "Когато една фирма печели почти всичко при даден възложител, конкуренцията често е отблъсната от начина, по който са написани търговете. Добър първи въпрос: кои други фирми са участвали и защо са отпаднали?",
+    },
+    en: {
+      title: "One company takes almost everything",
+      what: "Authorities with at least 3 construction contracts (over €1.2M in total) where the same company — alone or as a member of a joint venture — won more than 55% of the money.",
+      why: "When one company wins nearly everything from an authority, rivals are often discouraged by how the tenders are written. A good first question: which other firms took part, and why did they drop out?",
+    },
+  },
+  groups: {
+    bg: {
+      title: "Кой стои зад обединенията",
+      what: "ДЗЗД е временно обединение на няколко фирми за една поръчка. Името му (напр. „Пътища 2023“) не показва кой стои зад него. Разкриваме участниците по ЕИК и сумираме всичко, което всяка фирма печели — сама и чрез обединения.",
+      why: "Така се вижда реалният дял на една фирма, дори когато печели под различни имена. Кликнете върху фирма, за да видите собственици, управители и партньори от Търговския регистър.",
+    },
+    en: {
+      title: "Who is behind joint ventures",
+      what: "A ДЗЗД is a temporary partnership of several companies formed for a single contract. Its name (e.g. “Roads 2023”) hides who is behind it. We identify the members by company ID (ЕИК) and add up everything each firm wins — alone and through partnerships.",
+      why: "This reveals a company's real market share even when it wins under different names. Click a company to see its owners, directors and partners from the Commercial Register.",
+    },
+  },
+  snipers: {
+    bg: {
+      title: "Оферта точно на тавана",
+      what: "Поръчки над €500 хил. с един-единствен кандидат, чиято цена е между 99,2% и 100% от максималната сума, определена от възложителя.",
+      why: "При реална конкуренция офертите обикновено са осезаемо под максимума. Цена на няколко евро от тавана без съперник подсказва, че кандидатът е знаел, че няма да има конкуренция.",
+    },
+    en: {
+      title: "Bid right at the price ceiling",
+      what: "Contracts over €500k with a single bidder whose price is between 99.2% and 100% of the maximum the authority set.",
+      why: "With real competition, bids usually land well below the maximum. A price a few euros under the ceiling with no rival suggests the bidder knew there would be no competition.",
+    },
+  },
+  engineering: {
+    bg: {
+      title: "Проект и строеж в един договор",
+      what: "Договори „инженеринг“, в които една фирма прави и проекта, и строежа — понякога и авторския надзор над собствената си работа. Показваме тези с един кандидат, цена близо до максимума или надзор от самия изпълнител.",
+      why: "Цената се договаря, преди да има проект и количествена сметка (КСС). След това строителят сам определя количествата, за които ще му бъде платено — така е трудно да се провери дали парите отговарят на свършената работа.",
+    },
+    en: {
+      title: "Design and build in one contract",
+      what: "“Engineering” contracts in which one company produces both the design and the construction — sometimes also supervising its own work. We show those with a single bidder, a price near the maximum, or self-supervision.",
+      why: "The price is agreed before any design or bill of quantities exists. The builder then decides the quantities it will be paid for, which makes it hard to check that the money matches the work done.",
+    },
+  },
+  registry: {
+    bg: {
+      title: "Фирмата не пасва на поръчката",
+      what: "Сверяваме спечелилите фирми с Търговския регистър и европейския регистър за ДДС (VIES): година на създаване, вписан капитал, размер и ДДС регистрация. Тук са и поръчките, възложени без конкурс, и договорите с много анекси.",
+      why: "Фирма с капитал от €1 или микропредприятие, спечелило само многомилионен строеж, обикновено разчита изцяло на подизпълнители. Въпросът е кой реално изпълнява работата и защо е избрана точно тази фирма.",
+    },
+    en: {
+      title: "The company doesn't fit the contract",
+      what: "We check winning companies against the Bulgarian Commercial Register and the EU VAT register (VIES): founding year, registered capital, size and VAT status. This view also lists contracts awarded without a tender and contracts amended many times.",
+      why: "A company with €1 of capital, or a micro-business winning a multi-million build alone, usually relies entirely on subcontractors. The question is who actually does the work and why this firm was chosen.",
+    },
+  },
+};
 
 function UicLink({ uic }: { uic?: string | null }) {
   if (!uic) return null;
@@ -44,158 +109,135 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
   const bg = lang === "bg";
   const s = forensics.summary;
 
-  const summaryCards: {
-    id: ForensicTab;
-    label: string;
-    parts: { value: string; unit: string };
-    caption: string;
-    color?: string;
-  }[] = [
+  const patterns: { id: ForensicTab; value: number; unit: string; caption: string; color?: string }[] = [
     {
       id: "captured",
-      label: bg ? "Завладени възложители" : "Captured authorities",
-      parts: moneyParts(s.captured_eur, lang),
+      value: forensics.captured_authorities.length,
+      unit: bg ? "възложители" : "authorities",
       caption: bg
-        ? `${s.captured_authorities_count} институции с ≥55% концентрация`
-        : `${s.captured_authorities_count} buyers with ≥55% single-firm share`,
+        ? `при които една фирма е взела над 55% от парите · ${formatMoney(s.captured_eur, true)}`
+        : `where one company took over 55% of the money · ${formatMoney(s.captured_eur, true)}`,
       color: RISK_SCALE[4],
     },
     {
       id: "groups",
-      label: bg ? "Разкрити ДЗЗД поръчки" : "Unmasked ДЗЗД consortiums",
-      parts: moneyParts(s.consortium_eur, lang),
+      value: s.consortium_awards_count,
+      unit: bg ? "договора" : "contracts",
       caption: bg
-        ? `${s.consortium_awards_count} обединения · ${s.registry_enriched_firms_count} ЕИК в ТР`
-        : `${s.consortium_awards_count} JV awards · ${s.registry_enriched_firms_count} registry UICs`,
+        ? `спечелени от обединения (ДЗЗД) за ${formatMoney(s.consortium_eur, true)} — показваме фирмите зад тях`
+        : `won by joint ventures (ДЗЗД) worth ${formatMoney(s.consortium_eur, true)} — we show the firms behind them`,
     },
     {
       id: "snipers",
-      label: bg ? "Снайперисти по тавана" : "99.2%–100% ceiling snipers",
-      parts: moneyParts(s.ceiling_snipers_eur, lang),
+      value: s.ceiling_snipers_count,
+      unit: bg ? "търга" : "tenders",
       caption: bg
-        ? `${s.ceiling_snipers_count} търга с 1 оферта до самия таван`
-        : `${s.ceiling_snipers_count} single-bid awards at budget ceiling`,
+        ? `с един кандидат на 99–100% от максималната цена · ${formatMoney(s.ceiling_snipers_eur, true)}`
+        : `with one bidder at 99–100% of the maximum price · ${formatMoney(s.ceiling_snipers_eur, true)}`,
       color: C.accent,
     },
     {
       id: "engineering",
-      label: bg ? "Договори „Инженеринг“" : "Design-build 'Inzhenering'",
-      parts: moneyParts(s.engineering_loophole_eur, lang),
+      value: s.engineering_loophole_count,
+      unit: bg ? "договора" : "contracts",
       caption: bg
-        ? `${s.engineering_single_bid_pct}% с 1 кандидат · ${s.capacity_anomalies_count + s.direct_awards_count} рег./чл.79 случая`
-        : `${s.engineering_single_bid_pct}% single-bid · ${s.capacity_anomalies_count + s.direct_awards_count} registry/direct leads`,
-    },
-  ];
-
-  const tabs: { id: ForensicTab; label: string; count: number }[] = [
-    {
-      id: "captured",
-      label: bg ? "Завладени възложители" : "Captured authorities",
-      count: forensics.captured_authorities.length,
-    },
-    {
-      id: "groups",
-      label: bg ? "Разкрити ДЗЗД и групи" : "Unmasked consortiums & groups",
-      count: forensics.unmasked_groups.length,
-    },
-    {
-      id: "snipers",
-      label: bg ? "Снайперисти по тавана" : "Ceiling-price snipers",
-      count: forensics.ceiling_snipers.length,
-    },
-    {
-      id: "engineering",
-      label: bg ? "Капанът „Инженеринг“" : "Design-build loophole",
-      count: forensics.engineering_loophole.length,
+        ? `за проектиране и строителство в едно, с поне един рисков сигнал`
+        : `combining design and construction, with at least one risk signal`,
     },
     {
       id: "registry",
-      label: bg ? "Търговски регистър и чл. 79" : "Registry & direct awards",
-      count: forensics.capacity_anomalies.length + forensics.direct_awards.length,
+      value: s.capacity_anomalies_count + s.direct_awards_count,
+      unit: bg ? "случая" : "cases",
+      caption: bg
+        ? `${s.capacity_anomalies_count} фирми с несъответстващ профил · ${s.direct_awards_count} поръчки без конкурс`
+        : `${s.capacity_anomalies_count} firms with a mismatched profile · ${s.direct_awards_count} awards without a tender`,
     },
   ];
 
+  const shownNote: Record<ForensicTab, string> = bg
+    ? {
+        captured: `Показани всички ${forensics.captured_authorities.length} случая. Кликнете договор за пълния анализ.`,
+        groups: `Показани ${forensics.unmasked_groups.length} фирми с най-голям обем от общо ${s.unmasked_firms_count.toLocaleString("bg-BG")}.`,
+        snipers: `Показани ${forensics.ceiling_snipers.length} от ${s.ceiling_snipers_count} — първо най-близките до тавана. Кликнете ред за детайли.`,
+        engineering: `Показани ${forensics.engineering_loophole.length} от ${s.engineering_loophole_count} — първо тези с един кандидат. Кликнете ред за детайли.`,
+        registry: "Кликнете ред за пълния анализ на поръчката.",
+      }
+    : {
+        captured: `All ${forensics.captured_authorities.length} cases shown. Click a contract for the full analysis.`,
+        groups: `Showing the ${forensics.unmasked_groups.length} largest of ${s.unmasked_firms_count.toLocaleString("en-GB")} companies.`,
+        snipers: `Showing ${forensics.ceiling_snipers.length} of ${s.ceiling_snipers_count} — closest to the ceiling first. Click a row for details.`,
+        engineering: `Showing ${forensics.engineering_loophole.length} of ${s.engineering_loophole_count} — single-bidder first. Click a row for details.`,
+        registry: "Click a row for the full contract analysis.",
+      };
+
+  const copy = COPY[tab][lang];
   const maxGroupEur = Math.max(1, ...forensics.unmasked_groups.map((g) => g.total_eur));
 
   return (
     <section id="forensics" className="py-12 border-b border-rule scroll-mt-16">
       <SectionHead
-        eyebrow={`06 — ${bg ? "Разследвания · Форензик одит" : "Forensic leads · Structural audit"}`}
-        title={
-          bg
-            ? "Скрити мрежи от ДЗЗД, завладени бюджети и профил в Търговския регистър"
-            : "Unmasked consortium networks, captured budgets & Commercial Register cross-checks"
-        }
+        eyebrow={`06 — ${bg ? "Разследвания" : "Investigations"}`}
+        title={bg ? "Пет модела, които одиторите проверяват първо" : "Five patterns auditors check first"}
         note={
           bg
-            ? "Обединенията по ЗЗД (ДЗЗД) се разгръщат до реалните дружества по 9-цифрен ЕИК и се засичат с Търговския регистър (капитал, година на учредяване, собственици) и EU VIES."
-            : "Unincorporated joint ventures (ДЗЗД) are unpacked to their underlying 9-digit UIC companies and cross-referenced against Bulgaria's Commercial Register (paid-in capital, founding year, owners) and EU VIES."
+            ? "Автоматично претърсваме всички поръчки за пет повтарящи се модела, които често съпътстват слаба конкуренция. Изберете модел, за да видите конкретните случаи."
+            : "We automatically scan every contract for five recurring patterns that often come with weak competition. Pick a pattern to see the specific cases."
         }
       />
 
-      {/* ── 4-cell Forensic Headline Strip ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-rule border border-rule mb-8">
-        {summaryCards.map((card) => {
-          const active = tab === card.id;
+      {/* ── Pattern selector: each card is one question ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-px bg-rule border border-rule mb-8">
+        {patterns.map((p, i) => {
+          const active = tab === p.id;
           return (
             <button
-              key={card.id}
-              onClick={() => setTab(card.id)}
-              className={`text-left px-5 py-5 transition-colors ${
-                active ? "bg-surface" : "bg-paper hover:bg-surface"
+              key={p.id}
+              onClick={() => setTab(p.id)}
+              aria-pressed={active}
+              className={`relative text-left px-5 py-5 transition-colors ${active ? "bg-surface" : "bg-paper hover:bg-surface"} ${
+                i === patterns.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""
               }`}
             >
-              <div className="eyebrow flex items-center justify-between gap-2">
-                <span>{card.label}</span>
-                <span className={`text-[11px] ${active ? "text-ink" : "text-faint"}`}>→</span>
-              </div>
-              <div className="mt-2.5 flex items-baseline gap-1.5">
-                <span
-                  className="text-[26px] xl:text-[30px] leading-none font-light tracking-[-0.02em] tnum"
-                  style={{ color: card.color ?? C.ink }}
-                >
-                  {card.parts.value}
+              <span className={`absolute left-0 right-0 top-0 h-[2px] ${active ? "bg-ink" : "bg-transparent"}`} />
+              <div className="flex items-baseline gap-2">
+                <span className="tnum text-[11px] text-faint">{i + 1}</span>
+                <span className={`text-[13px] leading-snug ${active ? "font-medium text-ink" : "text-ink-2"}`}>
+                  {COPY[p.id][lang].title}
                 </span>
-                {card.parts.unit && <span className="text-[12.5px] text-muted">{card.parts.unit}</span>}
               </div>
-              <div className="text-[11.5px] text-muted mt-2 tnum">{card.caption}</div>
+              <div className="mt-3 flex items-baseline gap-1.5">
+                <span
+                  className="text-[28px] leading-none font-light tracking-[-0.02em] tnum"
+                  style={{ color: p.color ?? C.ink }}
+                >
+                  {p.value.toLocaleString("bg-BG")}
+                </span>
+                <span className="text-[12px] text-muted">{p.unit}</span>
+              </div>
+              <div className="text-[11.5px] text-muted mt-2 leading-snug">{p.caption}</div>
             </button>
           );
         })}
       </div>
 
-      {/* ── Forensic Sub-navigation ── */}
-      <nav className="flex flex-wrap gap-x-7 gap-y-2 border-b border-ink mb-6">
-        {tabs.map((x) => {
-          const active = tab === x.id;
-          return (
-            <button
-              key={x.id}
-              onClick={() => setTab(x.id)}
-              className={`pb-3 -mb-px text-[13px] border-b-[2px] transition-colors inline-flex items-center gap-2 ${
-                active ? "border-ink text-ink font-medium" : "border-transparent text-muted hover:text-ink"
-              }`}
-            >
-              <span>{x.label}</span>
-              <span className="tnum text-[11px]" style={{ color: active ? C.accent : C.faint }}>
-                {x.count}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* ── Plain-language explainer for the selected pattern ── */}
+      <div className="grid grid-cols-12 gap-x-10 gap-y-4 mb-6 pb-6 border-b border-ink">
+        <div className="col-span-12 md:col-span-6">
+          <div className="eyebrow mb-1.5">{bg ? "Какво търсим" : "What we look for"}</div>
+          <p className="text-[13.5px] leading-relaxed text-ink">{copy.what}</p>
+        </div>
+        <div className="col-span-12 md:col-span-6">
+          <div className="eyebrow mb-1.5">{bg ? "Защо е важно" : "Why it matters"}</div>
+          <p className="text-[13.5px] leading-relaxed text-ink-2">{copy.why}</p>
+        </div>
+        <div className="col-span-12 text-[11.5px] text-muted">{shownNote[tab]}</div>
+      </div>
 
       {/* ══════════════════════════════════════════════════════════════════
           TAB 1: CAPTURED AUTHORITIES
          ══════════════════════════════════════════════════════════════════ */}
       {tab === "captured" && (
         <div>
-          <p className="text-[12.5px] text-ink-2 mb-5 max-w-[78ch] leading-relaxed">
-            {bg
-              ? "Възложители с минимум 3 възложени договора за строителство (над €1,2 млн. общо), при които едно и също дружество — директно или скрито в различни ДЗЗД обединения — усвоява над 55% от целия проследен ресурс."
-              : "Contracting authorities with at least 3 construction awards (>€1.2M total) where a single underlying company — directly or hidden inside different ДЗЗД joint ventures — captures ≥55% of monitored spend."}
-          </p>
-
           <div className="divide-y divide-rule border-y border-rule">
             {forensics.captured_authorities.map((item, idx) => (
               <div key={item.buyer_name} className="py-5 grid grid-cols-12 gap-x-8 gap-y-3 items-start">
@@ -301,12 +343,7 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
          ══════════════════════════════════════════════════════════════════ */}
       {tab === "groups" && (
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-            <p className="text-[12.5px] text-ink-2 max-w-[74ch] leading-relaxed">
-              {bg
-                ? "Национално класиране на строителните дружества след разгръщане на всички ДЗЗД обединения до реалните им участници по ЕИК. Кликнете върху ред за списък на използваните ДЗЗД-та, партньори и вписани собственици/управители в Търговския регистър."
-                : "National ranking of construction contractors after unpacking all ДЗЗД joint ventures into constituent UIC companies. Click any row to inspect ДЗЗД aliases, co-bidding partners, and registered owners/directors."}
-            </p>
+          <div className="flex flex-wrap items-center justify-end gap-4 mb-4">
             <div className="flex items-center gap-4 text-[11px] text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 inline-block" style={{ background: "#142f55" }} />
@@ -328,7 +365,7 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
                   <th className="eyebrow text-left font-medium py-2 pl-4">{bg ? "Договори (Директно / ДЗЗД)" : "Awards (Direct / ДЗЗД)"}</th>
                   <th className="eyebrow text-right font-medium py-2 pl-4">{bg ? "1 оферта" : "Single-bid"}</th>
                   <th className="eyebrow text-right font-medium py-2 pl-4">{bg ? "Общ обем" : "Unmasked spend"}</th>
-                  <th className="eyebrow text-left font-medium py-2 pl-6 w-52">{bg ? "Структура на обема" : "Direct vs. ДЗЗД share"}</th>
+                  <th className="eyebrow text-left font-medium py-2 pl-6 w-52">{bg ? "Сама / чрез ДЗЗД" : "Alone / via ДЗЗД"}</th>
                 </tr>
               </thead>
               <tbody>
@@ -508,20 +545,14 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
          ══════════════════════════════════════════════════════════════════ */}
       {tab === "snipers" && (
         <div>
-          <p className="text-[12.5px] text-ink-2 mb-5 max-w-[78ch] leading-relaxed">
-            {bg
-              ? "Поръчки над €500 хил. с единствен подаден кандидат, чиято ценова оферта попада между 99,20% и 100,00% от максималната прогнозна стойност на възложителя — класически индикатор за липса на ценови натиск и предварително известни параметри."
-              : "Single-bidder awards above €500k landing within 99.20%–100.00% of the authority's maximum estimated budget — a classic forensic indicator of zero competitive price pressure."}
-          </p>
-
           <div className="overflow-x-auto">
             <table className="w-full text-[12.5px] min-w-[780px]">
               <thead>
                 <tr className="border-b border-ink">
-                  <th className="eyebrow text-left font-medium py-2 w-24">{bg ? "Съвпадение" : "Ceiling match"}</th>
-                  <th className="eyebrow text-right font-medium py-2 pr-6 w-28">{bg ? "Разлика" : "Margin"}</th>
+                  <th className="eyebrow text-left font-medium py-2 w-24">{bg ? "% от максимума" : "% of maximum"}</th>
+                  <th className="eyebrow text-right font-medium py-2 pr-6 w-28">{bg ? "Под тавана с" : "Below max by"}</th>
                   <th className="eyebrow text-left font-medium py-2">{bg ? "Поръчка · Възложител → Изпълнител" : "Contract · Authority → Winner"}</th>
-                  <th className="eyebrow text-right font-medium py-2 pl-4">{bg ? "Прогноза" : "Estimate"}</th>
+                  <th className="eyebrow text-right font-medium py-2 pl-4">{bg ? "Максимум" : "Maximum"}</th>
                   <th className="eyebrow text-right font-medium py-2 pl-4">{bg ? "Договор" : "Awarded"}</th>
                   <th className="eyebrow text-right font-medium py-2 pl-4 w-16">{bg ? "Риск" : "Risk"}</th>
                 </tr>
@@ -568,26 +599,21 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
          ══════════════════════════════════════════════════════════════════ */}
       {tab === "engineering" && (
         <div>
-          <div className="border-l-2 border-ink pl-5 py-1 mb-6 max-w-[82ch]">
-            <p className="text-[13px] text-ink leading-relaxed">
-              {bg
-                ? "При поръчките на „Инженеринг“ (проектиране + строителство + авторски надзор) договорът се възлага преди да съществува одобрен технически проект и подробна КСС. Когато има само 1 кандидат на ~99–100% от тавана, самият строител проектира количествата и осъществява авторски надзор над себе си."
-                : "In 'Inzhenering' tenders (bundling technical design + construction + author supervision), the budget is awarded before technical drawings or an itemised Bill of Quantities exist. With a single bidder near 100% of ceiling, the builder writes its own quantities and supervises itself."}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[12px] text-muted tnum">
+          <div className="mb-5">
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-[12px] text-muted tnum">
               <span>
-                {bg ? "Общ обем инженеринг:" : "Total design-build spend:"}{" "}
+                {bg ? "Всички договори за инженеринг:" : "All design-and-build contracts:"}{" "}
                 <strong className="text-ink font-medium">{formatMoney(s.engineering_loophole_eur, true)}</strong>
               </span>
               <span>
-                {bg ? "Дял с 1 оферта:" : "Single-bidder rate:"}{" "}
+                {bg ? "От тях с един кандидат:" : "Of which single-bidder:"}{" "}
                 <strong className="font-medium" style={{ color: C.accent }}>
                   {formatNumber(s.engineering_single_bid_pct, lang, 1)}%
                 </strong>
               </span>
               {s.engineering_avg_ceiling_pct != null && (
                 <span>
-                  {bg ? "Средно достигане на прогнозата:" : "Average budget utilization:"}{" "}
+                  {bg ? "Средна цена спрямо максимума:" : "Average price vs. maximum:"}{" "}
                   <strong className="text-ink font-medium">{formatNumber(s.engineering_avg_ceiling_pct, lang, 1)}%</strong>
                 </span>
               )}
@@ -674,8 +700,8 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
             <div className="flex items-baseline justify-between border-b border-ink pb-2 mb-4">
               <h3 className="text-[14px] font-medium">
                 {bg
-                  ? "А. Несъответствия по ЕИК (Търговски регистър и EU VIES)"
-                  : "A. Commercial Register & EU VIES Capacity Mismatches"}
+                  ? "А. Фирми, чийто профил не съответства на поръчката"
+                  : "A. Companies whose profile doesn't match the contract"}
               </h3>
               <span className="eyebrow tnum">{forensics.capacity_anomalies.length}</span>
             </div>
@@ -740,7 +766,7 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
             <div className="col-span-12 lg:col-span-7">
               <div className="flex items-baseline justify-between border-b border-ink pb-2 mb-3">
                 <h3 className="text-[14px] font-medium">
-                  {bg ? "Б. Пряко договаряне без обявление (чл. 79 ЗОП)" : "B. Direct No-Call Awards (Art. 79 ZOP)"}
+                  {bg ? "Б. Възложени без конкурс (пряко договаряне)" : "B. Awarded without a tender (direct negotiation)"}
                 </h3>
                 <span className="eyebrow tnum">{formatMoney(s.direct_awards_eur, true)}</span>
               </div>
@@ -773,7 +799,7 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
             <div className="col-span-12 lg:col-span-5">
               <div className="flex items-baseline justify-between border-b border-ink pb-2 mb-3">
                 <h3 className="text-[14px] font-medium">
-                  {bg ? "В. Вериги от анекси след договор (чл. 116 ЗОП)" : "C. Post-Award Annex Clusters (Art. 116 ZOP)"}
+                  {bg ? "В. Договори, изменяни многократно с анекси" : "C. Contracts amended repeatedly"}
                 </h3>
                 <span className="eyebrow tnum">{forensics.annex_clusters.length}</span>
               </div>
@@ -802,6 +828,12 @@ export default function ForensicInvestigations({ forensics, lang, onOpenContract
           </div>
         </div>
       )}
+
+      <p className="mt-10 pt-4 border-t border-rule text-[11.5px] text-muted max-w-[92ch] leading-relaxed">
+        {bg
+          ? "Моделите се откриват автоматично от публични данни (ЦАИС ЕОП/TED, Търговски регистър, VIES) и може да съдържат грешки. Те са отправна точка за въпроси — например заявление по ЗДОИ, достъпно в прозореца на всяка поръчка — а не обвинение в нарушение."
+          : "Patterns are detected automatically from public data (CAIS EOP/TED, Commercial Register, VIES) and may contain errors. They are a starting point for questions — for example a freedom-of-information request, available in each contract's panel — not an allegation of wrongdoing."}
+      </p>
     </section>
   );
 }

@@ -1163,7 +1163,7 @@ def build_forensics_report(db: Session, registry: Optional[Dict[str, Dict[str, A
             "direct_awards_count": len(direct_sorted),
             "direct_awards_eur": round(sum(d["value_eur"] for d in direct_sorted)),
         },
-        "captured_authorities": captured_candidates[:16],
+        "captured_authorities": captured_candidates[:20],
         "unmasked_groups": unmasked_groups,
         "ceiling_snipers": snipers_sorted[:20],
         "engineering_loophole": eng_cases_sorted[:18],
